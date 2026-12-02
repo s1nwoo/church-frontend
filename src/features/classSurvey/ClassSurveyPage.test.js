@@ -1,0 +1,169 @@
+import React from 'react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import '@testing-library/jest-dom';
+import axios from 'axios';
+import ClassSurveyPage from './ClassSurveyPage';
+import { surveyConfig } from './testConfig';
+
+jest.mock('axios', () => ({ get: jest.fn(), post: jest.fn() }));
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  axios.get.mockResolvedValue({ data: surveyConfig });
+});
+
+const type = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+async function fillApplicant() {
+  await screen.findByRole('heading', { name: surveyConfig.title });
+  fireEvent.click(screen.getByLabelText(/개인정보 수집·이용에 동의합니다/));
+  type('학생 이름', '테스트학생');
+  type(/휴대전화 번호 뒷자리/, '12a345');
+}
+
+const chooseCourse = name => fireEvent.click(screen.getByRole('radio', { name }));
+const choiceCard = () => screen.getByRole('region', { name: /평일 수강 의향/ });
+const submit = () => fireEvent.click(screen.getByRole('button', { name: '응답 제출하기' }));
+const sentPayload = () => axios.post.mock.calls[0][1];
+
+test('기본 정보는 학생 이름과 보호자 번호 뒷자리(숫자 4자리)만 받고, 기관 연락처를 보여 준다', async () => {
+  render(<ClassSurveyPage />);
+  await fillApplicant();
+
+  expect(screen.getByLabelText(/휴대전화 번호 뒷자리/)).toHaveValue('1234');
+  expect(screen.getByText(/회원가입하실 때 적었던/)).toBeInTheDocument();
+  expect(screen.getByText(/강좌마다 따로 응답해 주세요\. 같은 강좌는 한 번만 제출할 수 있습니다/)).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: '02-000-0000' })).toHaveAttribute('href', 'tel:020000000');
+});
+
+test('강좌는 하나만 고르고, 고른 강좌의 가배정 반 중 하나를 골라 보낸다', async () => {
+  axios.post.mockResolvedValue({ data: '' });
+  render(<ClassSurveyPage />);
+  await fillApplicant();
+  expect(screen.queryByRole('region', { name: /평일 수강 의향/ })).not.toBeInTheDocument();
+
+  chooseCourse('바이올린');
+  const card = choiceCard();
+  expect(within(card).getByRole('radio', { name: '바이올린 A (화) 16:00~17:00' })).toBeInTheDocument();
+  expect(within(card).queryByText(/토요일/)).not.toBeInTheDocument();
+  fireEvent.click(within(card).getByRole('radio', { name: '바이올린 B (화) 17:00~18:00' }));
+  chooseCourse('영어노래');
+  chooseCourse('바이올린');
+  expect(within(choiceCard()).getByRole('radio', { name: '바이올린 B (화) 17:00~18:00' })).not.toBeChecked();
+  fireEvent.click(within(choiceCard()).getByRole('radio', { name: '바이올린 B (화) 17:00~18:00' }));
+  submit();
+
+  expect(await screen.findByText('응답이 접수되었습니다')).toBeInTheDocument();
+  expect(axios.post).toHaveBeenCalledWith('/api/class-survey/responses', expect.any(Object));
+  expect(sentPayload()).toEqual({
+    childName: '테스트학생', guardianPhoneLast4: '1234', consent: true, courseId: 'violin',
+    intent: 'ATTEND', classId: 'violin-b', availableWeekdays: [], comment: null, website: null,
+  });
+
+  fireEvent.click(screen.getByRole('button', { name: '다른 자녀도 응답하기' }));
+  expect(screen.getByLabelText(/휴대전화 번호 뒷자리/)).toHaveValue('1234');
+  expect(screen.getByLabelText('학생 이름')).toHaveValue('');
+  expect(screen.getByRole('radio', { name: '바이올린' })).not.toBeChecked();
+});
+
+test('같은 학생의 다른 토요 강좌는 이름·번호를 그대로 두고 이어서 응답하며, 응답한 강좌는 다시 고를 수 없다', async () => {
+  axios.post.mockResolvedValue({ data: '' });
+  render(<ClassSurveyPage />);
+  await fillApplicant();
+  chooseCourse('바이올린');
+  fireEvent.click(within(choiceCard()).getByRole('radio', { name: '바이올린 A (화) 16:00~17:00' }));
+  submit();
+
+  expect(await screen.findByText('응답이 접수되었습니다')).toBeInTheDocument();
+  expect(screen.getByText(/학생 응답 완료: 바이올린$/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: '이 학생의 다른 토요 강좌도 응답하기' }));
+
+  expect(screen.getByLabelText('학생 이름')).toHaveValue('테스트학생');
+  expect(screen.getByLabelText(/휴대전화 번호 뒷자리/)).toHaveValue('1234');
+  expect(screen.getByRole('radio', { name: /바이올린/ })).toBeDisabled();
+  expect(screen.getByText('(응답 완료)')).toBeInTheDocument();
+  chooseCourse('영어노래');
+  fireEvent.click(within(choiceCard()).getByRole('radio', { name: '평일에는 수강할 수 없음' }));
+  submit();
+
+  expect(await screen.findByText(/학생 응답 완료: 바이올린, 영어노래$/)).toBeInTheDocument();
+  expect(axios.post.mock.calls[1][1]).toMatchObject({ childName: '테스트학생', courseId: 'english-song', intent: 'DECLINE' });
+  // 강좌를 모두 응답했으면 같은 학생으로 이어 갈 버튼은 숨긴다.
+  expect(screen.queryByRole('button', { name: '이 학생의 다른 토요 강좌도 응답하기' })).not.toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('button', { name: '다른 자녀도 응답하기' }));
+  type('학생 이름', '동생');
+  expect(screen.getByRole('radio', { name: '바이올린' })).toBeEnabled();
+});
+
+test('다른 요일이면 가능을 고르면 가능 요일을 골라 보낸다', async () => {
+  axios.post.mockResolvedValue({ data: '' });
+  render(<ClassSurveyPage />);
+  await fillApplicant();
+  chooseCourse('바이올린');
+  expect(screen.queryByRole('checkbox', { name: '월 16:00~' })).not.toBeInTheDocument();
+
+  fireEvent.click(within(choiceCard()).getByRole('radio', { name: '다른 요일/시간이면 수강할 수 있음' }));
+  fireEvent.click(screen.getByRole('checkbox', { name: '목 16:00~' }));
+  fireEvent.click(screen.getByRole('checkbox', { name: '월 16:00~' }));
+  submit();
+
+  expect(await screen.findByText('응답이 접수되었습니다')).toBeInTheDocument();
+  expect(sentPayload()).toMatchObject({ intent: 'CONDITIONAL', classId: null, availableWeekdays: ['THU', 'MON'] });
+});
+
+test('평일에는 수강할 수 없음을 고르면 반·요일 없이 보낸다', async () => {
+  axios.post.mockResolvedValue({ data: '' });
+  render(<ClassSurveyPage />);
+  await fillApplicant();
+  chooseCourse('영어노래');
+  fireEvent.click(within(choiceCard()).getByRole('radio', { name: '평일에는 수강할 수 없음' }));
+  submit();
+
+  expect(await screen.findByText('응답이 접수되었습니다')).toBeInTheDocument();
+  expect(sentPayload()).toMatchObject({ courseId: 'english-song', intent: 'DECLINE', classId: null, availableWeekdays: [] });
+});
+
+test('서버가 알려 준 입력 오류를 요약과 해당 칸 아래에 보여 준다', async () => {
+  const weekdayError = '수강할 수 있는 요일을 하나 이상 선택해 주세요.';
+  axios.post.mockRejectedValue({ response: { data: { code: 'INVALID_INPUT', message: '입력 내용을 확인해 주세요.',
+    errors: [{ field: 'availableWeekdays', message: weekdayError }] } } });
+  render(<ClassSurveyPage />);
+  await fillApplicant();
+  chooseCourse('바이올린');
+  fireEvent.click(within(choiceCard()).getByRole('radio', { name: '다른 요일/시간이면 수강할 수 있음' }));
+  submit();
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('입력 내용을 확인해 주세요.');
+  expect(within(choiceCard()).getByText(weekdayError)).toBeInTheDocument();
+});
+
+test('같은 학생이 같은 강좌로 이미 냈으면 접수하지 않고 문의처를 안내한다', async () => {
+  const message = '이 학생은 바이올린에 이미 응답했습니다. 내용을 바꾸시려면 테스트 기관(02-000-0000)로 문의해 주세요.';
+  axios.post.mockRejectedValue({ response: { status: 409, data: { code: 'ALREADY_SUBMITTED', message, errors: [] } } });
+  render(<ClassSurveyPage />);
+  await fillApplicant();
+  chooseCourse('바이올린');
+  fireEvent.click(within(choiceCard()).getByRole('radio', { name: '바이올린 A (화) 16:00~17:00' }));
+  submit();
+
+  expect(await screen.findByRole('alert')).toHaveTextContent(message);
+  expect(screen.getByText('이 학생은 이 강좌에 이미 응답했습니다.')).toBeInTheDocument();
+  expect(screen.queryByText('응답이 접수되었습니다')).not.toBeInTheDocument();
+});
+
+test('마감된 설문은 입력 화면 대신 마감 안내를 보여 준다', async () => {
+  axios.get.mockResolvedValue({ data: { ...surveyConfig, open: false } });
+  render(<ClassSurveyPage />);
+
+  expect(await screen.findByText('설문이 마감되었습니다')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: '응답 제출하기' })).not.toBeInTheDocument();
+});
+
+test('설정을 불러오지 못하면 다시 불러오기를 안내한다', async () => {
+  axios.get.mockRejectedValueOnce(new Error('network'));
+  render(<ClassSurveyPage />);
+
+  fireEvent.click(await screen.findByRole('button', { name: '다시 불러오기' }));
+  expect(await screen.findByRole('heading', { name: surveyConfig.title })).toBeInTheDocument();
+});
