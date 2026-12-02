@@ -1,0 +1,154 @@
+import React from 'react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import '@testing-library/jest-dom';
+import axios from 'axios';
+import ClassSurveyAdminPage from './ClassSurveyAdminPage';
+import { surveyConfig } from './testConfig';
+
+jest.mock('axios', () => ({ get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn() }));
+
+const TOKEN = 'test-token';
+const headers = { 'X-Survey-Admin-Token': TOKEN };
+
+const summary = {
+  title: surveyConfig.title, closesAt: null, open: true, totalResponses: 3, lastSubmittedAt: '2026-12-03T10:05:00',
+  courses: [{
+    courseId: 'violin', name: '바이올린', respondents: 3, attend: 2, conditional: 1, decline: 0,
+    classes: [
+      { classId: 'violin-a', name: '바이올린 A', weekday: 'TUE', startTime: '16:00', endTime: '17:00', room: '합주실', capacity: null, applicants: 0 },
+      { classId: 'violin-b', name: '바이올린 B', weekday: 'TUE', startTime: '17:00', endTime: '18:00', room: '합주실', capacity: 1, applicants: 2 },
+    ],
+    availability: [{ code: 'MON', label: '월 16:00~', count: 1 }, { code: 'TUE', label: '화 16:00~', count: 0 }],
+  }],
+  conflicts: [{ childName: '학생3', guardianPhoneLast4: '4321',
+    classes: ['바이올린 A (화) 16:00~17:00', 'K-POP 댄스 초급 (화) 16:00~17:00'] }],
+};
+const responses = {
+  content: [
+    { id: 7, childName: '학생1', guardianPhoneLast4: '1234', courseId: 'violin', intent: 'ATTEND', classId: 'violin-b',
+      availableWeekdays: [], comment: null, createdAt: '2026-12-03T10:00:00' },
+    { id: 8, childName: '학생2', guardianPhoneLast4: '5678', courseId: 'violin', intent: 'CONDITIONAL', classId: null,
+      availableWeekdays: ['MON', 'THU'], comment: null, createdAt: '2026-12-03T10:05:00' },
+  ],
+  page: 0, size: 20, totalElements: 2, totalPages: 1,
+};
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  sessionStorage.clear();
+  axios.get.mockImplementation(url => Promise.resolve({
+    data: url === '/api/class-survey/admin/summary' ? summary : url === '/api/class-survey/config' ? surveyConfig : responses,
+  }));
+});
+
+const loggedIn = () => { sessionStorage.setItem('bhbc.classSurvey.adminToken', TOKEN); render(<ClassSurveyAdminPage />); };
+
+test('설문 비밀번호로 로그인하면 결과 화면을 연다', async () => {
+  axios.post.mockResolvedValue({ data: { token: TOKEN, expiresAt: '2026-12-03T18:00:00Z' } });
+  render(<ClassSurveyAdminPage />);
+
+  fireEvent.change(screen.getByLabelText('관리자 비밀번호'), { target: { value: 'secret' } });
+  fireEvent.click(screen.getByRole('button', { name: '들어가기' }));
+
+  expect(await screen.findByRole('heading', { name: '평일 강좌 수요조사 결과' })).toBeInTheDocument();
+  expect(axios.post).toHaveBeenCalledWith('/api/class-survey/admin/login', { password: 'secret' });
+  expect(axios.get).toHaveBeenCalledWith('/api/class-survey/admin/summary', { headers });
+});
+
+test('비밀번호가 틀리면 서버 메시지를 보여 주고 로그인 화면에 머문다', async () => {
+  axios.post.mockRejectedValue({ response: { status: 401, data: { message: '비밀번호가 맞지 않습니다.' } } });
+  render(<ClassSurveyAdminPage />);
+
+  fireEvent.change(screen.getByLabelText('관리자 비밀번호'), { target: { value: 'wrong' } });
+  fireEvent.click(screen.getByRole('button', { name: '들어가기' }));
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('비밀번호가 맞지 않습니다.');
+  expect(sessionStorage.getItem('bhbc.classSurvey.adminToken')).toBeNull();
+});
+
+test('반별 희망 인원과 정원 판단, 가능 요일, 응답별 수강 의향을 보여 준다', async () => {
+  loggedIn();
+  const violin = await screen.findByRole('region', { name: /바이올린/ });
+
+  expect(screen.getByText('3건')).toBeInTheDocument();
+  expect(within(violin).getByText('희망자 없음')).toBeInTheDocument();
+  expect(within(violin).getByText('정원 초과')).toBeInTheDocument();
+  expect(within(violin).getByText('2 / 정원 1')).toBeInTheDocument();
+  expect(within(violin).getByText(/월 16:00~/)).toHaveTextContent('1명');
+  expect(within(violin).queryByText(/화 16:00~/)).not.toBeInTheDocument();
+  const conflicts = screen.getByRole('region', { name: '시간이 겹치는 학생 1명' });
+  expect(within(conflicts).getByText(/보호자 번호 뒷자리 4321/))
+    .toHaveTextContent('바이올린 A (화) 16:00~17:00 / K-POP 댄스 초급 (화) 16:00~17:00');
+
+  expect(await screen.findByRole('cell', { name: '1234' })).toBeInTheDocument();
+  expect(screen.getByRole('cell', { name: '바이올린 B (화) 17:00~18:00' })).toBeInTheDocument();
+  expect(screen.getByRole('cell', { name: '다른 요일/시간이면 수강할 수 있음: 월 16:00~, 목 16:00~' })).toBeInTheDocument();
+});
+
+test('확인을 받은 뒤에만 응답을 삭제하고 목록을 다시 불러온다', async () => {
+  const confirm = jest.spyOn(window, 'confirm');
+  axios.delete.mockResolvedValue({});
+  loggedIn();
+  const remove = await screen.findByRole('button', { name: '학생1 학생 응답 삭제' });
+
+  confirm.mockReturnValueOnce(false);
+  fireEvent.click(remove);
+  expect(axios.delete).not.toHaveBeenCalled();
+
+  confirm.mockReturnValueOnce(true);
+  fireEvent.click(remove);
+  await waitFor(() => expect(axios.delete).toHaveBeenCalledWith('/api/class-survey/admin/responses/7', { headers }));
+  expect(await screen.findByText('응답을 삭제했습니다.')).toBeInTheDocument();
+  confirm.mockRestore();
+});
+
+test('관리자가 마감 시각을 정하고 지울 수 있다', async () => {
+  const confirm = jest.spyOn(window, 'confirm').mockReturnValue(true);
+  axios.put.mockResolvedValue({ data: {} });
+  loggedIn();
+  const input = await screen.findByLabelText('마감 날짜·시간');
+  expect(screen.getByText(/마감 시각이 정해지지 않았습니다/)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: '마감 해제' })).not.toBeInTheDocument();
+
+  fireEvent.change(input, { target: { value: '2099-12-09T23:59' } });
+  fireEvent.click(screen.getByRole('button', { name: '마감 시각 설정' }));
+  await waitFor(() => expect(axios.put).toHaveBeenCalledWith('/api/class-survey/admin/closes-at',
+    { closesAt: '2099-12-09T23:59' }, { headers }));
+  expect(confirm).not.toHaveBeenCalled();
+  expect(await screen.findByText('마감 시각을 2099-12-09 23:59(으)로 설정했습니다.')).toBeInTheDocument();
+  confirm.mockRestore();
+});
+
+test('마감 시각이 있으면 보여 주고, 해제하면 null을 보낸다', async () => {
+  const confirm = jest.spyOn(window, 'confirm').mockReturnValue(true);
+  axios.put.mockResolvedValue({ data: {} });
+  axios.get.mockImplementation(url => Promise.resolve({
+    data: url === '/api/class-survey/admin/summary' ? { ...summary, closesAt: '2026-12-09T23:59:00', open: false }
+      : url === '/api/class-survey/config' ? surveyConfig : responses,
+  }));
+  loggedIn();
+
+  expect(await screen.findByText(/마감 시각: 2026-12-09 23:59/)).toHaveTextContent('마감됨');
+  expect(screen.getByLabelText('마감 날짜·시간')).toHaveValue('2026-12-09T23:59');
+  fireEvent.click(screen.getByRole('button', { name: '마감 해제' }));
+  await waitFor(() => expect(axios.put).toHaveBeenCalledWith('/api/class-survey/admin/closes-at',
+    { closesAt: null }, { headers }));
+  confirm.mockRestore();
+});
+
+test('로그인이 만료되면(401) 토큰을 지우고 로그인 화면으로 돌아간다', async () => {
+  axios.get.mockRejectedValue({ response: { status: 401 } });
+  loggedIn();
+
+  expect(await screen.findByText('로그인 시간이 지났습니다. 다시 로그인해 주세요.')).toBeInTheDocument();
+  expect(screen.getByLabelText('관리자 비밀번호')).toBeInTheDocument();
+  expect(sessionStorage.getItem('bhbc.classSurvey.adminToken')).toBeNull();
+});
+
+test('로그아웃하면 토큰을 지운다', async () => {
+  loggedIn();
+  fireEvent.click(await screen.findByRole('button', { name: '로그아웃' }));
+
+  expect(screen.getByRole('status')).toHaveTextContent('로그아웃했습니다.');
+  expect(sessionStorage.getItem('bhbc.classSurvey.adminToken')).toBeNull();
+});

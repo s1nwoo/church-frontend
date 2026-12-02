@@ -36,6 +36,9 @@ import YutDisplayPage from './pages/admin/YutDisplayPage';
 import BibleBroadcastPage from './pages/admin/BibleBroadcastPage';
 import BibleProjectorPage from './pages/BibleProjectorPage';
 import { PROJECTOR_PATH } from './pages/admin/bibleProjector';
+import ClassSurveyPage from './features/classSurvey/ClassSurveyPage';
+import ClassSurveyAdminPage from './features/classSurvey/ClassSurveyAdminPage';
+import { SURVEY_ADMIN_PATH, SURVEY_PATH } from './features/classSurvey/api';
 
 // 전체목록 페이지 컴포넌트
 import AllSermonsPage from './pages/AllSermonsPage';
@@ -55,6 +58,9 @@ function App() {
         <Routes>
           {/* 빔 프로젝터 창: 머리말·꼬리말 없이 슬라이드만 표시 */}
           <Route path={PROJECTOR_PATH} element={<BibleProjectorPage />} />
+          {/* 평일 강좌 수요조사(임시): 교회와 상관없는 기관 설문이라 머리말·꼬리말 없이 링크로만 연다. 관리자도 교회 관리자와 별개다. */}
+          <Route path={SURVEY_PATH} element={<ClassSurveyPage />} />
+          <Route path={SURVEY_ADMIN_PATH} element={<ClassSurveyAdminPage />} />
           <Route path="*" element={<SiteLayout />} />
         </Routes>
       </BrowserRouter>
