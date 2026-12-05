@@ -13,10 +13,10 @@ beforeEach(() => {
 });
 
 const type = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
-// 이름을 적고 키보드의 "다음"(Enter)을 누른다.
+// 이름을 적고 이름 칸 옆 [다음] 버튼을 누른다.
 const typeName = value => {
   type('학생 이름', value);
-  fireEvent.keyDown(screen.getByLabelText('학생 이름'), { key: 'Enter' });
+  fireEvent.click(screen.getByRole('button', { name: '다음' }));
 };
 
 async function fillApplicant() {
@@ -48,10 +48,15 @@ test('동의 → 기본 정보 → 강좌 → 수강 의향 → 마무리 순서
   fireEvent.click(screen.getByLabelText(/개인정보 수집·이용에 동의합니다/));
   expect(stepTitles()).toEqual(['기본 정보', '동의']);
   expect(screen.getByLabelText('학생 이름')).toHaveFocus();
-  // 이름을 다 적고 "다음"을 눌러야 번호 칸이 이름 칸 위에 나타난다.
+  // 이름 없이 [다음]을 누르면 이름부터 적으라고 알려 준다.
+  expect(screen.getByText('이름을 적고 [다음] 버튼을 누르세요.')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: '다음' }));
+  expect(screen.getByRole('alert')).toHaveTextContent('학생 이름을 먼저 적어 주세요.');
+  // 이름을 다 적고 [다음]을 눌러야 번호 칸이 이름 칸 위에 나타나고, [다음] 버튼은 사라진다.
   type('학생 이름', '테스트학생');
   expect(screen.queryByLabelText(/휴대전화 번호 뒷자리/)).not.toBeInTheDocument();
-  fireEvent.keyDown(screen.getByLabelText('학생 이름'), { key: 'Enter' });
+  fireEvent.click(screen.getByRole('button', { name: '다음' }));
+  expect(screen.queryByRole('button', { name: '다음' })).not.toBeInTheDocument();
   const phone = screen.getByLabelText(/휴대전화 번호 뒷자리/);
   expect(phone).toHaveFocus();
   expect(phone.compareDocumentPosition(screen.getByLabelText('학생 이름')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -116,7 +121,9 @@ test('강좌는 하나만 고르고, 고른 강좌의 가배정 반 중 하나�
   expect(screen.getByLabelText('학생 이름')).toHaveValue('');
   expect(screen.getByLabelText('학생 이름')).toHaveFocus();
   expect(screen.queryByRole('radio', { name: '바이올린' })).not.toBeInTheDocument();
-  typeName('동생');
+  // 키보드의 "다음"(Enter)으로도 넘어간다.
+  type('학생 이름', '동생');
+  fireEvent.keyDown(screen.getByLabelText('학생 이름'), { key: 'Enter' });
   expect(screen.getByRole('radio', { name: '바이올린' })).not.toBeChecked();
 });
 
@@ -221,4 +228,14 @@ test('설정을 불러오지 못하면 다시 불러오기를 안내한다', asy
 
   fireEvent.click(await screen.findByRole('button', { name: '다시 불러오기' }));
   expect(await screen.findByRole('heading', { name: surveyConfig.title })).toBeInTheDocument();
+});
+
+test('안내 문구는 조사 목적을 빨간 굵은 글씨로, 부탁 문장을 굵은 글씨로 보여 준다', async () => {
+  render(<ClassSurveyPage />);
+  await screen.findByRole('heading', { name: surveyConfig.title });
+
+  expect(screen.getByText('2027년부터 토요일 강좌가 평일로 변경됩니다.')).toBeInTheDocument();
+  expect(screen.getByText(/수강 기회를 먼저 제공하기 위해 수강 의향을 조사하고자 합니다!/)).toHaveClass('cs-intro-alert');
+  expect(screen.getByText('변경된 수업 요일과 시간에도 계속 수강하실지 알려주세요.')).toHaveClass('cs-intro-ask');
+  expect(screen.getByText(/남은 자리에 한해 신규 수강생을 모집할 예정입니다/)).toBeInTheDocument();
 });

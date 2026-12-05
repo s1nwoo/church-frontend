@@ -127,7 +127,7 @@ export default function ClassSurveyPage() {
     <header className="cs-header" ref={topRef}>
       <p className="cs-eyebrow">{config.organizer}</p>
       <h1>{config.title}</h1>
-      <p>{config.intro}</p>
+      <SurveyIntro />
       {config.closesAt && <p className="cs-deadline">응답 마감: {formatDateTime(config.closesAt)}</p>}
       {config.contact && (
         <p className="cs-contact">문의: {config.organizer} <a href={`tel:${config.contact.replace(/\D/g, '')}`}>{config.contact}</a></p>
@@ -173,7 +173,7 @@ export default function ClassSurveyPage() {
         errors={error.fields.consent} collapsed={shown > 1} />
     ),
     applicant: (
-      <ApplicantSection form={form} onChange={update} onNameDone={() => setNameConfirmed(true)}
+      <ApplicantSection form={form} onChange={update} onNameDone={() => setNameConfirmed(true)} nameDone={nameConfirmed}
         showPhone={nameConfirmed || form.guardianPhoneLast4 !== ''} errors={error.fields} />
     ),
     course: (
@@ -225,6 +225,22 @@ export default function ClassSurveyPage() {
         </div>
       </form>
     </Shell>
+  );
+}
+
+// 설문 안내. 굵게·빨간색 강조가 필요해서 서버 설정의 intro(글자만 담김) 대신 화면에서 직접 그린다.
+function SurveyIntro() {
+  return (
+    <div className="cs-intro">
+      <p>2027년부터 토요일 강좌가 평일로 변경됩니다.</p>
+      <p className="cs-intro-alert">
+        기존 토요일 수강생에게 평일 강좌 수강 기회를 먼저 제공하기 위해 수강 의향을 조사하고자 합니다!
+      </p>
+      <p className="cs-intro-ask">변경된 수업 요일과 시간에도 계속 수강하실지 알려주세요.</p>
+      <p className="cs-intro-note">
+        ※ 기존 수강생의 신청 의향을 먼저 확인한 후, 남은 자리에 한해 신규 수강생을 모집할 예정입니다.
+      </p>
+    </div>
   );
 }
 
