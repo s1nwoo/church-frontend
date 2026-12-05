@@ -1,7 +1,7 @@
 import React from 'react';
 import FieldError from './FieldError';
 
-// 기본 정보는 학생 이름과 보호자 휴대전화 뒷자리 4자리뿐이다. 뒷자리는 같은 이름의 학생을 구분하는 데 쓴다.
+// 기본 정보는 학생 이름과 회원가입 때 적은 휴대전화 번호 뒷자리 4자리뿐이다. 뒷자리는 같은 이름의 학생을 구분하는 데 쓴다.
 export default function ApplicantSection({ form, onChange, errors }) {
   const invalid = name => (errors[name] ? 'true' : undefined);
   return (
@@ -19,11 +19,10 @@ export default function ApplicantSection({ form, onChange, errors }) {
         <FieldError messages={errors.childName} />
       </div>
       <div className="cs-field">
-        <label htmlFor="cs-guardianPhoneLast4">
-          <span className="cs-emphasis">보호자</span> 휴대전화 번호 뒷자리
-        </label>
+        <label htmlFor="cs-guardianPhoneLast4">휴대전화 번호 뒷자리</label>
+        {/* 아이 번호로 가입한 보호자도 있어서 "보호자 번호"가 아니라 "회원가입 때 적은 번호"를 강조한다. */}
         <p className="cs-phone-note" id="cs-phone-note">
-          회원가입하실 때 적었던 <strong>보호자 휴대전화 번호</strong>의 마지막 4자리를 적어 주세요.
+          <strong className="cs-emphasis">회원가입하실 때</strong> 적었던 휴대전화 번호 마지막 4자리를 적어주세요.
         </p>
         <input id="cs-guardianPhoneLast4" name="guardianPhoneLast4" type="text" inputMode="numeric"
           autoComplete="off" maxLength={4} placeholder="예: 5678" className="cs-input-short"
