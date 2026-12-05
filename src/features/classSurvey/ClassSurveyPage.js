@@ -150,7 +150,7 @@ export default function ClassSurveyPage() {
           {/* 강좌를 여러 개 듣는 학생이 나머지 강좌를 빠뜨리지 않도록 제목과 같은 크기의 빨간 글씨로 알린다. */}
           {hasMoreCourses && (
             <p className="cs-done-alert">
-              강좌를 2개 이상 듣는다면 [이 학생의 다른 토요 강좌도 응답하기] 버튼을 클릭해서 다른 강좌도 참여해 주세요!
+              강좌를 2개 이상 듣는다면 [이 학생의 다른 토요 강좌도 응답하기] 버튼을 클릭해 주세요!
             </p>
           )}
           <div className="cs-done-actions">
