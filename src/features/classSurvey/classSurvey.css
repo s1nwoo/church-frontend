@@ -220,3 +220,15 @@
 .cs-field-enter + .cs-field { margin-top: 16px; }
 .cs-consent-more { font-size: 15px; color: var(--cs-muted); }
 .cs-consent-more summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+
+/* 설문 안내: 빨간 굵은 글씨로 조사 목적, 굵은 글씨로 부탁 문장을 강조한다. */
+.cs-header .cs-intro p { color: var(--cs-text); margin: 0 0 12px; }
+.cs-header .cs-intro .cs-intro-alert { color: #e60012; font-weight: 700; font-size: 18px; line-height: 1.5; }
+.cs-header .cs-intro .cs-intro-ask { font-weight: 700; font-size: 17px; }
+.cs-header .cs-intro .cs-intro-note { color: var(--cs-muted); font-size: 15px; }
+
+/* 이름 칸 옆 [다음] 버튼 */
+.cs-name-row { display: flex; gap: 8px; }
+.cs-name-row input { flex: 1; min-width: 0; }
+.cs-root .cs-name-next { flex: none; min-width: 72px; padding: 10px 16px; }
+.cs-help-alert { color: var(--cs-danger); font-weight: 700; }

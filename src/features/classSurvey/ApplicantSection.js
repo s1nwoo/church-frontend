@@ -1,10 +1,12 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import FieldError from './FieldError';
 
 // 기본 정보는 학생 이름과 회원가입 때 적은 휴대전화 번호 뒷자리 4자리뿐이다. 뒷자리는 같은 이름의 학생을 구분하는 데 쓴다.
-// 이름을 다 적고 "다음"(Enter)을 누르거나 칸을 벗어나면, 번호 칸이 이름 칸 "위에" 나타나고 바로 입력할 수 있게 된다.
-export default function ApplicantSection({ form, onChange, onNameDone, showPhone, errors }) {
+// 이름을 다 적고 [다음] 버튼(또는 키보드의 "다음")을 누르거나 칸을 벗어나면, 번호 칸이 이름 칸 "위에" 나타나고
+// 바로 입력할 수 있게 된다. 키보드의 "다음" 키를 찾기 어려운 분도 있어 이름 칸 옆에 [다음] 버튼을 둔다.
+export default function ApplicantSection({ form, onChange, onNameDone, nameDone, showPhone, errors }) {
   const phoneRef = useRef(null);
+  const [askName, setAskName] = useState(false);
   const phoneShown = useRef(showPhone);
   const invalid = name => (errors[name] ? 'true' : undefined);
 
@@ -15,6 +17,11 @@ export default function ApplicantSection({ form, onChange, onNameDone, showPhone
   }, [showPhone, form.guardianPhoneLast4]);
 
   const confirmName = () => { if (form.childName.trim()) onNameDone(); };
+  // 이름 없이 [다음]을 누르면 무엇을 해야 하는지 알려 준다.
+  const pressNext = () => {
+    if (form.childName.trim()) onNameDone();
+    else setAskName(true);
+  };
   // 이름 칸의 Enter는 설문 제출이 아니라 "다음 칸으로"다. 한글 입력 중(조합 중)에 누른 Enter도 같은 뜻으로 받되,
   // 조합 중에는 기본 동작을 막지 않아 마지막 글자가 사라지지 않게 한다.
   const onNameKeyDown = e => {
@@ -48,10 +55,19 @@ export default function ApplicantSection({ form, onChange, onNameDone, showPhone
       )}
       <div className="cs-field">
         <label htmlFor="cs-childName">학생 이름</label>
-        <input id="cs-childName" name="childName" type="text" autoComplete="off" maxLength={50}
-          enterKeyHint="next" data-autofocus value={form.childName} aria-invalid={invalid('childName')}
-          onChange={e => onChange('childName', e.target.value)} onKeyDown={onNameKeyDown} onBlur={confirmName} />
-        {!showPhone && <p className="cs-help">이름을 적고 키보드의 "다음"을 누르세요.</p>}
+        <div className="cs-name-row">
+          <input id="cs-childName" name="childName" type="text" autoComplete="off" maxLength={50}
+            enterKeyHint="next" data-autofocus value={form.childName} aria-invalid={invalid('childName')}
+            aria-describedby={nameDone ? undefined : 'cs-name-help'}
+            onChange={e => { setAskName(false); onChange('childName', e.target.value); }}
+            onKeyDown={onNameKeyDown} onBlur={confirmName} />
+          {!nameDone && <button type="button" className="cs-button cs-name-next" onClick={pressNext}>다음</button>}
+        </div>
+        {!nameDone && (
+          <p className={askName ? 'cs-help cs-help-alert' : 'cs-help'} id="cs-name-help" role={askName ? 'alert' : undefined}>
+            {askName ? '학생 이름을 먼저 적어 주세요.' : '이름을 적고 [다음] 버튼을 누르세요.'}
+          </p>
+        )}
         <FieldError messages={errors.childName} />
       </div>
     </section>
