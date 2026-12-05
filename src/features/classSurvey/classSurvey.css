@@ -1,7 +1,7 @@
 /* 토요 강좌 평일 전환 수요조사 (cs-). 디자인 토큰 도입 전이라 이 화면 안에서만 쓰는 변수로 둔다. */
 .cs-root {
-  --cs-accent: #7d4cfc;
-  --cs-accent-soft: #f1ebff;
+  --cs-accent: #F36E21;
+  --cs-accent-soft: #fef0e8;
   --cs-text: #1f1f29;
   --cs-muted: #5b5b6b;
   --cs-border: #dcdce4;
@@ -200,3 +200,23 @@
 /* 관리자: 마감 시각 설정 */
 .cs-deadline-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
 .cs-deadline-form .cs-field { margin: 0; flex: 1 1 220px; }
+
+/* 단계별 설문: 새 단계가 머리말 바로 아래(맨 위)에 나타나고, 답한 단계는 아래로 쌓인다. */
+.cs-progress { scroll-margin-top: 8px; }
+.cs-step:focus { outline: none; }
+.cs-step:first-of-type > .cs-card { border-color: var(--cs-accent); box-shadow: 0 2px 12px rgba(243, 110, 33, 0.12); }
+.cs-step, .cs-field-enter { animation: cs-rise 0.32s ease-out; }
+@keyframes cs-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-step, .cs-field-enter { animation: none; }
+}
+.cs-progress { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; font-size: 14px; font-weight: 700;
+  color: var(--cs-muted); }
+.cs-progress-bar { flex: 1; height: 6px; border-radius: 999px; background: var(--cs-border); overflow: hidden; }
+.cs-progress-bar span { display: block; height: 100%; background: var(--cs-accent); transition: width 0.3s ease-out; }
+.cs-field-enter + .cs-field { margin-top: 16px; }
+.cs-consent-more { font-size: 15px; color: var(--cs-muted); }
+.cs-consent-more summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }

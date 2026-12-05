@@ -13,18 +13,66 @@ beforeEach(() => {
 });
 
 const type = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+// 이름을 적고 키보드의 "다음"(Enter)을 누른다.
+const typeName = value => {
+  type('학생 이름', value);
+  fireEvent.keyDown(screen.getByLabelText('학생 이름'), { key: 'Enter' });
+};
 
 async function fillApplicant() {
   await screen.findByRole('heading', { name: surveyConfig.title });
   fireEvent.click(screen.getByLabelText(/개인정보 수집·이용에 동의합니다/));
-  type('학생 이름', '테스트학생');
+  typeName('테스트학생');
   type(/휴대전화 번호 뒷자리/, '12a345');
 }
+
+// 화면에 있는 단계(이름 붙은 영역)를 위에서부터 차례로 읽는다.
+const STEP_NAMES = {
+  'cs-consent-title': '동의', 'cs-applicant-title': '기본 정보', 'cs-courses-title': '강좌',
+  'cs-choice-title': '수강 의향', 'cs-finish-title': '마무리',
+};
+const stepTitles = () => screen.getAllByRole('region').map(region => STEP_NAMES[region.getAttribute('aria-labelledby')]);
 
 const chooseCourse = name => fireEvent.click(screen.getByRole('radio', { name }));
 const choiceCard = () => screen.getByRole('region', { name: /평일 수강 의향/ });
 const submit = () => fireEvent.click(screen.getByRole('button', { name: '응답 제출하기' }));
 const sentPayload = () => axios.post.mock.calls[0][1];
+
+test('동의 → 기본 정보 → 강좌 → 수강 의향 → 마무리 순서로 한 단계씩 열리고, 새 단계가 맨 위에 쌓인다', async () => {
+  render(<ClassSurveyPage />);
+  await screen.findByRole('heading', { name: surveyConfig.title });
+  expect(stepTitles()).toEqual(['동의']);
+  expect(screen.getByText('5단계 중 1단계')).toBeInTheDocument();
+  expect(screen.queryByLabelText('학생 이름')).not.toBeInTheDocument();
+
+  fireEvent.click(screen.getByLabelText(/개인정보 수집·이용에 동의합니다/));
+  expect(stepTitles()).toEqual(['기본 정보', '동의']);
+  expect(screen.getByLabelText('학생 이름')).toHaveFocus();
+  // 이름을 다 적고 "다음"을 눌러야 번호 칸이 이름 칸 위에 나타난다.
+  type('학생 이름', '테스트학생');
+  expect(screen.queryByLabelText(/휴대전화 번호 뒷자리/)).not.toBeInTheDocument();
+  fireEvent.keyDown(screen.getByLabelText('학생 이름'), { key: 'Enter' });
+  const phone = screen.getByLabelText(/휴대전화 번호 뒷자리/);
+  expect(phone).toHaveFocus();
+  expect(phone.compareDocumentPosition(screen.getByLabelText('학생 이름')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  type(/휴대전화 번호 뒷자리/, '123');
+  expect(screen.queryByRole('radio', { name: '바이올린' })).not.toBeInTheDocument();
+
+  type(/휴대전화 번호 뒷자리/, '1234');
+  expect(stepTitles()[0]).toBe('강좌');
+  chooseCourse('바이올린');
+  expect(stepTitles()[0]).toBe('수강 의향');
+  expect(screen.queryByRole('button', { name: '응답 제출하기' })).not.toBeInTheDocument();
+  // 다른 요일이면 가능은 요일까지 골라야 마무리 단계가 열린다.
+  fireEvent.click(within(choiceCard()).getByRole('radio', { name: '다른 요일/시간이면 수강할 수 있음' }));
+  expect(screen.queryByRole('button', { name: '응답 제출하기' })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('checkbox', { name: '월 16:00~' }));
+  expect(stepTitles()).toEqual(['마무리', '수강 의향', '강좌', '기본 정보', '동의']);
+  expect(screen.getByText('5단계 중 5단계')).toBeInTheDocument();
+  // 앞 답을 고쳐도 이미 열린 단계는 닫지 않는다.
+  fireEvent.click(screen.getByRole('checkbox', { name: '월 16:00~' }));
+  expect(screen.getByRole('button', { name: '응답 제출하기' })).toBeInTheDocument();
+});
 
 test('기본 정보는 학생 이름과 보호자 번호 뒷자리(숫자 4자리)만 받고, 기관 연락처를 보여 준다', async () => {
   render(<ClassSurveyPage />);
@@ -66,6 +114,9 @@ test('강좌는 하나만 고르고, 고른 강좌의 가배정 반 중 하나�
   fireEvent.click(screen.getByRole('button', { name: '다른 자녀도 응답하기' }));
   expect(screen.getByLabelText(/휴대전화 번호 뒷자리/)).toHaveValue('1234');
   expect(screen.getByLabelText('학생 이름')).toHaveValue('');
+  expect(screen.getByLabelText('학생 이름')).toHaveFocus();
+  expect(screen.queryByRole('radio', { name: '바이올린' })).not.toBeInTheDocument();
+  typeName('동생');
   expect(screen.getByRole('radio', { name: '바이올린' })).not.toBeChecked();
 });
 
@@ -95,7 +146,7 @@ test('같은 학생의 다른 토요 강좌는 이름·번호를 그대로 두�
   expect(screen.queryByRole('button', { name: '이 학생의 다른 토요 강좌도 응답하기' })).not.toBeInTheDocument();
 
   fireEvent.click(screen.getByRole('button', { name: '다른 자녀도 응답하기' }));
-  type('학생 이름', '동생');
+  typeName('동생');
   expect(screen.getByRole('radio', { name: '바이올린' })).toBeEnabled();
 });
 
@@ -135,6 +186,7 @@ test('서버가 알려 준 입력 오류를 요약과 해당 칸 아래에 보�
   await fillApplicant();
   chooseCourse('바이올린');
   fireEvent.click(within(choiceCard()).getByRole('radio', { name: '다른 요일/시간이면 수강할 수 있음' }));
+  fireEvent.click(screen.getByRole('checkbox', { name: '월 16:00~' }));
   submit();
 
   expect(await screen.findByRole('alert')).toHaveTextContent('입력 내용을 확인해 주세요.');
