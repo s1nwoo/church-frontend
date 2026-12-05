@@ -225,10 +225,13 @@
 .cs-header .cs-intro p { color: var(--cs-text); margin: 0 0 12px; }
 .cs-header .cs-intro .cs-intro-alert { color: #e60012; font-weight: 700; font-size: 18px; line-height: 1.5; }
 .cs-header .cs-intro .cs-intro-ask { font-weight: 700; font-size: 17px; }
-.cs-header .cs-intro .cs-intro-note { color: var(--cs-muted); font-size: 15px; }
+.cs-header .cs-intro .cs-intro-note { color: var(--cs-muted); font-size: 18px; line-height: 1.5; }
 
 /* 이름 칸 옆 [다음] 버튼 */
 .cs-name-row { display: flex; gap: 8px; }
 .cs-name-row input { flex: 1; min-width: 0; }
 .cs-root .cs-name-next { flex: none; min-width: 72px; padding: 10px 16px; }
 .cs-help-alert { color: var(--cs-danger); font-weight: 700; }
+
+/* 완료 화면: 다른 강좌 응답 안내를 제목과 같은 크기의 빨간 굵은 글씨로 보여 준다. */
+.cs-done .cs-done-alert { color: #e60012; font-size: 19px; font-weight: 700; line-height: 1.5; margin: 0 0 16px; }

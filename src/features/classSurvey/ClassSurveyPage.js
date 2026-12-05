@@ -142,16 +142,17 @@ export default function ClassSurveyPage() {
   if (result) {
     const doneNames = config.courses.filter(c => answeredIds.includes(c.id)).map(c => c.name);
     const hasMoreCourses = doneNames.length < config.courses.length;
+    const justAnswered = selectedCourse(config, form)?.name;
     return (
       <Shell>{header}
         <section className="cs-card cs-done" role="status">
-          <h2>응답이 접수되었습니다</h2>
-          <p>응답해 주셔서 감사합니다.</p>
-          <p><strong>{form.childName.trim()}</strong> 학생 응답 완료: {doneNames.join(', ')}</p>
-          <p className="cs-help">
-            토요 강좌를 두 개 이상 듣는다면 아래 버튼으로 다른 강좌도 응답해 주세요. 같은 강좌는 한 번만 제출할 수 있으며,
-            내용을 바꾸시려면 {config.organizer}{config.contact && `(${config.contact})`}로 문의해 주세요.
-          </p>
+          <h2>응답이 접수되었습니다. ({form.childName.trim()} | {justAnswered})</h2>
+          {/* 강좌를 여러 개 듣는 학생이 나머지 강좌를 빠뜨리지 않도록 제목과 같은 크기의 빨간 글씨로 알린다. */}
+          {hasMoreCourses && (
+            <p className="cs-done-alert">
+              강좌를 2개 이상 듣는다면 [이 학생의 다른 토요 강좌도 응답하기] 버튼을 클릭해서 다른 강좌도 참여해 주세요!
+            </p>
+          )}
           <div className="cs-done-actions">
             {hasMoreCourses && (
               <button type="button" className="cs-button" onClick={() => restart(sameChildForm, true)}>
@@ -238,7 +239,7 @@ function SurveyIntro() {
       </p>
       <p className="cs-intro-ask">변경된 수업 요일과 시간에도 계속 수강하실지 알려주세요.</p>
       <p className="cs-intro-note">
-        ※ 기존 수강생의 신청 의향을 먼저 확인한 후, 남은 자리에 한해 신규 수강생을 모집할 예정입니다.
+        ※ 토요일 강좌를 2개 이상 듣는다면 강좌별로 참여해 주세요!
       </p>
     </div>
   );

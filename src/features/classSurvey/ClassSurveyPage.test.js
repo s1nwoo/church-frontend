@@ -109,7 +109,7 @@ test('강좌는 하나만 고르고, 고른 강좌의 가배정 반 중 하나�
   fireEvent.click(within(choiceCard()).getByRole('radio', { name: '바이올린 B (화) 17:00~18:00' }));
   submit();
 
-  expect(await screen.findByText('응답이 접수되었습니다')).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: /^응답이 접수되었습니다./ })).toBeInTheDocument();
   expect(axios.post).toHaveBeenCalledWith('/api/class-survey/responses', expect.any(Object));
   expect(sentPayload()).toEqual({
     childName: '테스트학생', guardianPhoneLast4: '1234', consent: true, courseId: 'violin',
@@ -135,8 +135,9 @@ test('같은 학생의 다른 토요 강좌는 이름·번호를 그대로 두�
   fireEvent.click(within(choiceCard()).getByRole('radio', { name: '바이올린 A (화) 16:00~17:00' }));
   submit();
 
-  expect(await screen.findByText('응답이 접수되었습니다')).toBeInTheDocument();
-  expect(screen.getByText(/학생 응답 완료: 바이올린$/)).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: '응답이 접수되었습니다. (테스트학생 | 바이올린)' })).toBeInTheDocument();
+  expect(screen.getByText(/강좌를 2개 이상 듣는다면 \[이 학생의 다른 토요 강좌도 응답하기\] 버튼을 클릭해서/))
+    .toHaveClass('cs-done-alert');
   fireEvent.click(screen.getByRole('button', { name: '이 학생의 다른 토요 강좌도 응답하기' }));
 
   expect(screen.getByLabelText('학생 이름')).toHaveValue('테스트학생');
@@ -147,10 +148,11 @@ test('같은 학생의 다른 토요 강좌는 이름·번호를 그대로 두�
   fireEvent.click(within(choiceCard()).getByRole('radio', { name: '평일에는 수강할 수 없음' }));
   submit();
 
-  expect(await screen.findByText(/학생 응답 완료: 바이올린, 영어노래$/)).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: '응답이 접수되었습니다. (테스트학생 | 영어노래)' })).toBeInTheDocument();
   expect(axios.post.mock.calls[1][1]).toMatchObject({ childName: '테스트학생', courseId: 'english-song', intent: 'DECLINE' });
-  // 강좌를 모두 응답했으면 같은 학생으로 이어 갈 버튼은 숨긴다.
+  // 강좌를 모두 응답했으면 같은 학생으로 이어 갈 버튼과 빨간 안내는 숨긴다.
   expect(screen.queryByRole('button', { name: '이 학생의 다른 토요 강좌도 응답하기' })).not.toBeInTheDocument();
+  expect(screen.queryByText(/^강좌를 2개 이상 듣는다면/)).not.toBeInTheDocument();
 
   fireEvent.click(screen.getByRole('button', { name: '다른 자녀도 응답하기' }));
   typeName('동생');
@@ -169,7 +171,7 @@ test('다른 요일이면 가능을 고르면 가능 요일을 골라 보낸다'
   fireEvent.click(screen.getByRole('checkbox', { name: '월 16:00~' }));
   submit();
 
-  expect(await screen.findByText('응답이 접수되었습니다')).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: /^응답이 접수되었습니다./ })).toBeInTheDocument();
   expect(sentPayload()).toMatchObject({ intent: 'CONDITIONAL', classId: null, availableWeekdays: ['THU', 'MON'] });
 });
 
@@ -181,7 +183,7 @@ test('평일에는 수강할 수 없음을 고르면 반·요일 없이 보낸�
   fireEvent.click(within(choiceCard()).getByRole('radio', { name: '평일에는 수강할 수 없음' }));
   submit();
 
-  expect(await screen.findByText('응답이 접수되었습니다')).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: /^응답이 접수되었습니다./ })).toBeInTheDocument();
   expect(sentPayload()).toMatchObject({ courseId: 'english-song', intent: 'DECLINE', classId: null, availableWeekdays: [] });
 });
 
@@ -211,7 +213,7 @@ test('같은 학생이 같은 강좌로 이미 냈으면 접수하지 않고 문
 
   expect(await screen.findByRole('alert')).toHaveTextContent(message);
   expect(screen.getByText('이 학생은 이 강좌에 이미 응답했습니다.')).toBeInTheDocument();
-  expect(screen.queryByText('응답이 접수되었습니다')).not.toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: /^응답이 접수되었습니다./ })).not.toBeInTheDocument();
 });
 
 test('마감된 설문은 입력 화면 대신 마감 안내를 보여 준다', async () => {
@@ -237,5 +239,5 @@ test('안내 문구는 조사 목적을 빨간 굵은 글씨로, 부탁 문장�
   expect(screen.getByText('2027년부터 토요일 강좌가 평일로 변경됩니다.')).toBeInTheDocument();
   expect(screen.getByText(/수강 기회를 먼저 제공하기 위해 수강 의향을 조사하고자 합니다!/)).toHaveClass('cs-intro-alert');
   expect(screen.getByText('변경된 수업 요일과 시간에도 계속 수강하실지 알려주세요.')).toHaveClass('cs-intro-ask');
-  expect(screen.getByText(/남은 자리에 한해 신규 수강생을 모집할 예정입니다/)).toBeInTheDocument();
+  expect(screen.getByText(/토요일 강좌를 2개 이상 듣는다면 강좌별로 참여해 주세요!/)).toHaveClass('cs-intro-note');
 });
