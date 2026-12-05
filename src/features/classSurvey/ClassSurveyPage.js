@@ -238,7 +238,7 @@ function SurveyIntro() {
       </p>
       <p className="cs-intro-ask">변경된 수업 요일과 시간에도 계속 수강하실지 알려주세요.</p>
       <p className="cs-intro-note">
-        ※ 기존 수강생의 신청 의향을 먼저 확인한 후, 남은 자리에 한해 신규 수강생을 모집할 예정입니다.
+        ※ 토요일 강좌를 2개 이상 듣는다면 강좌별로 참여해 주세요!
       </p>
     </div>
   );

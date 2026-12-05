@@ -237,5 +237,5 @@ test('안내 문구는 조사 목적을 빨간 굵은 글씨로, 부탁 문장�
   expect(screen.getByText('2027년부터 토요일 강좌가 평일로 변경됩니다.')).toBeInTheDocument();
   expect(screen.getByText(/수강 기회를 먼저 제공하기 위해 수강 의향을 조사하고자 합니다!/)).toHaveClass('cs-intro-alert');
   expect(screen.getByText('변경된 수업 요일과 시간에도 계속 수강하실지 알려주세요.')).toHaveClass('cs-intro-ask');
-  expect(screen.getByText(/남은 자리에 한해 신규 수강생을 모집할 예정입니다/)).toBeInTheDocument();
+  expect(screen.getByText(/토요일 강좌를 2개 이상 듣는다면 강좌별로 참여해 주세요!/)).toHaveClass('cs-intro-note');
 });

@@ -225,7 +225,7 @@
 .cs-header .cs-intro p { color: var(--cs-text); margin: 0 0 12px; }
 .cs-header .cs-intro .cs-intro-alert { color: #e60012; font-weight: 700; font-size: 18px; line-height: 1.5; }
 .cs-header .cs-intro .cs-intro-ask { font-weight: 700; font-size: 17px; }
-.cs-header .cs-intro .cs-intro-note { color: var(--cs-muted); font-size: 15px; }
+.cs-header .cs-intro .cs-intro-note { color: var(--cs-muted); font-size: 18px; line-height: 1.5; }
 
 /* 이름 칸 옆 [다음] 버튼 */
 .cs-name-row { display: flex; gap: 8px; }
