@@ -31,7 +31,10 @@ test('기본 정보는 학생 이름과 보호자 번호 뒷자리(숫자 4자�
   await fillApplicant();
 
   expect(screen.getByLabelText(/휴대전화 번호 뒷자리/)).toHaveValue('1234');
-  expect(screen.getByText(/회원가입하실 때 적었던/)).toBeInTheDocument();
+  // 아이 번호로 가입한 보호자도 있어 "보호자 번호"라고 하지 않고 "회원가입하실 때"를 강조한다.
+  expect(screen.getByLabelText('휴대전화 번호 뒷자리')).toBeInTheDocument();
+  expect(screen.getByText('회원가입하실 때', { selector: 'strong' })).toBeInTheDocument();
+  expect(screen.getByText(/적었던 휴대전화 번호 마지막 4자리를 적어주세요/)).toBeInTheDocument();
   expect(screen.getByText(/강좌마다 따로 응답해 주세요\. 같은 강좌는 한 번만 제출할 수 있습니다/)).toBeInTheDocument();
   expect(screen.getByRole('link', { name: '02-000-0000' })).toHaveAttribute('href', 'tel:020000000');
 });

@@ -8,7 +8,7 @@ export default function ConsentSection({ config, checked, onChange, errors }) {
       <h2 id="cs-consent-title">개인정보 수집·이용 동의</h2>
       <dl className="cs-consent">
         <dt>수집하는 곳</dt><dd>{config.organizer}</dd>
-        <dt>수집 항목</dt><dd>학생 이름, 보호자 휴대전화 번호 뒷자리 4자리, 수강 중인 강좌와 평일 수강 의향·가능 요일</dd>
+        <dt>수집 항목</dt><dd>학생 이름, 회원가입 때 적은 휴대전화 번호 뒷자리 4자리, 수강 중인 강좌와 평일 수강 의향·가능 요일</dd>
         <dt>이용 목적</dt><dd>평일 강좌 반 배정</dd>
         <dt>보관 기간</dt><dd>{config.retentionNotice}</dd>
       </dl>
