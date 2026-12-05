@@ -39,6 +39,20 @@ export const classLabel = (config, option) =>
 
 export const selectedCourse = (config, form) => config.courses.find(course => course.id === form.courseId);
 
+// 설문은 한 단계씩 연다. 앞 단계를 마쳐야 다음 단계가 나타난다.
+export const STEPS = ['consent', 'applicant', 'course', 'intent', 'finish'];
+
+// 지금 열려 있어야 할 단계 수(1~5). nameConfirmed: 이름 칸에서 "다음"(Enter)을 눌렀거나 칸을 벗어났는지.
+// 이름은 한 글자만 쳐도 비어 있지 않으므로, 입력이 끝났다는 신호를 받은 뒤에야 다음으로 넘어간다.
+export function openStepCount(form, nameConfirmed) {
+  if (!form.consent) return 1;
+  const applicantDone = nameConfirmed && form.childName.trim() !== '' && /^\d{4}$/.test(form.guardianPhoneLast4);
+  if (!applicantDone) return 2;
+  if (!form.courseId) return 3;
+  const intentDone = form.choice !== '' && (form.choice !== CONDITIONAL || form.availableWeekdays.length > 0);
+  return intentDone ? 5 : 4;
+}
+
 export function buildPayload(form) {
   const intent = !form.choice ? null : [CONDITIONAL, DECLINE].includes(form.choice) ? form.choice : 'ATTEND';
   return {

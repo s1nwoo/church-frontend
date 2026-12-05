@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { errorMessage, fetchSurveyConfig, submitSurvey } from './api';
 import {
-  answeredCourseIds, buildPayload, groupFieldErrors, initialForm, nextChildForm, sameChildForm, selectedCourse,
-  studentKey,
+  STEPS, answeredCourseIds, buildPayload, groupFieldErrors, initialForm, nextChildForm, openStepCount, sameChildForm,
+  selectedCourse, studentKey,
 } from './surveyForm';
 import ApplicantSection from './ApplicantSection';
 import ConsentSection from './ConsentSection';
@@ -12,6 +12,8 @@ import FieldError from './FieldError';
 import './classSurvey.css';
 
 const NO_ERROR = { message: '', fields: {}, list: [] };
+
+const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 const formatDateTime = value => {
   const d = new Date(value);
@@ -30,6 +32,30 @@ export default function ClassSurveyPage() {
   const [error, setError] = useState(NO_ERROR);
   const errorRef = useRef(null);
   const topRef = useRef(null);
+  // 이름 칸에서 "다음"을 눌렀거나 칸을 벗어났는지. 이름은 한 글자만 쳐도 비어 있지 않으므로 이 신호로 입력이 끝났음을 안다.
+  const [nameConfirmed, setNameConfirmed] = useState(false);
+  // 한 번 열린 단계는 앞 답을 고쳐도 닫지 않는다(가장 멀리 간 단계 수).
+  const [reached, setReached] = useState(1);
+  const stepRefs = useRef({});
+  const prevShown = useRef(null);
+  const progressRef = useRef(null);
+  const shown = Math.max(reached, openStepCount(form, nameConfirmed));
+  useEffect(() => { setReached(r => Math.max(r, shown)); }, [shown]);
+
+  // 새 단계가 열리면 진행 막대가 화면 맨 위에 오도록 옮긴다. 새 단계는 늘 진행 막대 바로 아래에 있다.
+  // 커서도 새 단계로 옮긴다. 처음 화면을 열 때는 움직이지 않는다.
+  useEffect(() => {
+    if (!config || result) return;
+    if (prevShown.current === null) { prevShown.current = shown; return; }
+    if (shown <= prevShown.current) { prevShown.current = shown; return; }
+    prevShown.current = shown;
+    const step = stepRefs.current[STEPS[shown - 1]];
+    if (!step) return;
+    progressRef.current?.scrollIntoView?.({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' });
+    // 이름처럼 바로 적을 칸이 있으면 그 칸으로, 고르는 단계면 단계 자체로 옮겨 휴대폰 키보드를 닫는다.
+    const target = step.querySelector('[data-autofocus]') || step;
+    target.focus({ preventScroll: true });
+  }, [shown, config, result]);
 
   const load = useCallback(() => {
     setLoadError('');
@@ -51,7 +77,7 @@ export default function ClassSurveyPage() {
 
   const submit = async e => {
     e.preventDefault();
-    if (submitting) return;
+    if (submitting || shown < STEPS.length) return;
     const payload = buildPayload(form);
     const answeredKey = `${studentKey(form)}|${form.courseId}`;
     const markAnswered = () => setAnswered(list => (list.includes(answeredKey) ? list : [...list, answeredKey]));
@@ -80,7 +106,16 @@ export default function ClassSurveyPage() {
     }
   };
 
-  const restart = makeForm => { setForm(makeForm); setResult(null); setError(NO_ERROR); };
+  // 같은 학생으로 이어 가면 이름을 이미 확정한 것으로 보고 강좌 단계부터 연다.
+  const restart = (makeForm, keepName) => {
+    const next = makeForm(form);
+    setForm(next);
+    setNameConfirmed(keepName);
+    setReached(openStepCount(next, keepName));
+    prevShown.current = 0;
+    setResult(null);
+    setError(NO_ERROR);
+  };
 
   if (loadError) {
     return <Shell><section className="cs-card" role="alert"><p>{loadError}</p>
@@ -119,12 +154,12 @@ export default function ClassSurveyPage() {
           </p>
           <div className="cs-done-actions">
             {hasMoreCourses && (
-              <button type="button" className="cs-button" onClick={() => restart(sameChildForm)}>
+              <button type="button" className="cs-button" onClick={() => restart(sameChildForm, true)}>
                 이 학생의 다른 토요 강좌도 응답하기
               </button>
             )}
             <button type="button" className={hasMoreCourses ? 'cs-button cs-button-secondary' : 'cs-button'}
-              onClick={() => restart(nextChildForm)}>다른 자녀도 응답하기</button>
+              onClick={() => restart(nextChildForm, false)}>다른 자녀도 응답하기</button>
           </div>
         </section>
       </Shell>
@@ -132,29 +167,29 @@ export default function ClassSurveyPage() {
   }
 
   const course = selectedCourse(config, form);
-  return (
-    <Shell>
-      {header}
-      <form onSubmit={submit} noValidate>
-        <ConsentSection config={config} checked={form.consent} onChange={v => update('consent', v)}
-          errors={error.fields.consent} />
-        <ApplicantSection form={form} onChange={update} errors={error.fields} />
-        <CoursePicker config={config} value={form.courseId} onChange={chooseCourse} errors={error.fields.courseId}
-          answered={answeredIds.filter(id => id !== form.courseId)} />
-        {course && (
-          <CourseAnswerCard config={config} course={course} form={form} onChange={update} errors={error.fields} />
-        )}
-        <section className="cs-card">
-          <div className="cs-field">
-            <label htmlFor="cs-comment">기타 의견 (선택)</label>
-            <textarea id="cs-comment" rows={3} maxLength={1000} value={form.comment}
-              onChange={e => update('comment', e.target.value)} />
-          </div>
-        </section>
-        {/* 사람에게는 보이지 않는 칸. 자동 제출 프로그램만 채운다. */}
-        <div className="cs-hp" aria-hidden="true">
-          <label>홈페이지<input tabIndex={-1} autoComplete="off" value={form.website}
-            onChange={e => update('website', e.target.value)} /></label>
+  const sections = {
+    consent: (
+      <ConsentSection config={config} checked={form.consent} onChange={v => update('consent', v)}
+        errors={error.fields.consent} collapsed={shown > 1} />
+    ),
+    applicant: (
+      <ApplicantSection form={form} onChange={update} onNameDone={() => setNameConfirmed(true)}
+        showPhone={nameConfirmed || form.guardianPhoneLast4 !== ''} errors={error.fields} />
+    ),
+    course: (
+      <CoursePicker config={config} value={form.courseId} onChange={chooseCourse} errors={error.fields.courseId}
+        answered={answeredIds.filter(id => id !== form.courseId)} />
+    ),
+    intent: course && (
+      <CourseAnswerCard config={config} course={course} form={form} onChange={update} errors={error.fields} />
+    ),
+    finish: (
+      <section className="cs-card" aria-labelledby="cs-finish-title">
+        <h2 id="cs-finish-title">마지막으로 확인해 주세요</h2>
+        <div className="cs-field">
+          <label htmlFor="cs-comment">기타 의견 (선택)</label>
+          <textarea id="cs-comment" rows={3} maxLength={1000} value={form.comment}
+            onChange={e => update('comment', e.target.value)} />
         </div>
         {error.message && (
           <div className="cs-error-summary" role="alert" tabIndex={-1} ref={errorRef}>
@@ -165,6 +200,29 @@ export default function ClassSurveyPage() {
         <button type="submit" className="cs-button cs-submit" disabled={submitting}>
           {submitting ? '제출하고 있습니다…' : '응답 제출하기'}
         </button>
+      </section>
+    ),
+  };
+  // 열린 단계를 거꾸로 그려 지금 답할 단계가 늘 맨 위(머리말 바로 아래)에 오고, 이미 답한 단계는 아래로 쌓이게 한다.
+  const openSteps = STEPS.slice(0, shown).filter(step => sections[step]).reverse();
+  return (
+    <Shell>
+      {header}
+      <form onSubmit={submit} noValidate>
+        <p className="cs-progress" aria-live="polite" ref={progressRef}>
+          <span>{STEPS.length}단계 중 {shown}단계</span>
+          <span className="cs-progress-bar" aria-hidden="true"><span style={{ width: `${(shown / STEPS.length) * 100}%` }} /></span>
+        </p>
+        {openSteps.map(step => (
+          <div key={step} className="cs-step" tabIndex={-1} ref={el => { stepRefs.current[step] = el; }}>
+            {sections[step]}
+          </div>
+        ))}
+        {/* 사람에게는 보이지 않는 칸. 자동 제출 프로그램만 채운다. */}
+        <div className="cs-hp" aria-hidden="true">
+          <label>홈페이지<input tabIndex={-1} autoComplete="off" value={form.website}
+            onChange={e => update('website', e.target.value)} /></label>
+        </div>
       </form>
     </Shell>
   );
