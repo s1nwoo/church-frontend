@@ -136,7 +136,7 @@ test('같은 학생의 다른 토요 강좌는 이름·번호를 그대로 두�
   submit();
 
   expect(await screen.findByRole('heading', { name: '응답이 접수되었습니다. (테스트학생 | 바이올린)' })).toBeInTheDocument();
-  expect(screen.getByText(/강좌를 2개 이상 듣는다면 \[이 학생의 다른 토요 강좌도 응답하기\] 버튼을 클릭해서/))
+  expect(screen.getByText(/강좌를 2개 이상 듣는다면 \[이 학생의 다른 토요 강좌도 응답하기\] 버튼을 클릭해 주세요!$/))
     .toHaveClass('cs-done-alert');
   fireEvent.click(screen.getByRole('button', { name: '이 학생의 다른 토요 강좌도 응답하기' }));
 
