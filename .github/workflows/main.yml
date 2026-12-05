@@ -40,6 +40,20 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           AWS_DEFAULT_REGION: ap-northeast-2
 
+      # 5-1. (임시) 평일 강좌 수요조사 링크 미리보기
+      #    메신저 미리보기가 "방화침례교회" 대신 설문 제목으로 보이도록, 미리보기 문구만 바꾼 index.html을
+      #    확장자 없는 survey/weekday-class 키로 올린다. 위 sync --delete가 매번 지우므로 매번 다시 올린다.
+      #    실패해도 사이트 배포는 멈추지 않는다. 조사가 끝나면 이 단계와 아래 무효화 경로를 지운다.
+      - name: Upload class survey link preview (temporary)
+        continue-on-error: true
+        run: |
+          node scripts/class-survey-preview.cjs build/index.html survey-preview.html
+          aws s3 cp survey-preview.html s3://bhbc-frontend/survey/weekday-class --content-type "text/html; charset=utf-8" --cache-control "no-cache"
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ap-northeast-2
+
       # 6. CloudFront 캐시 무효화
       #    앱 셸/정적 자산만 무효화. "/uploads/*"(업로드 이미지)는 무효화하지 않아
       #    배포 직후 콜드 미스로 이미지가 잠깐 깨져 보이는 현상을 방지.
@@ -47,7 +61,7 @@ jobs:
         run: >
           aws cloudfront create-invalidation
           --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}
-          --paths "/" "/index.html" "/asset-manifest.json" "/manifest.json" "/static/*"
+          --paths "/" "/index.html" "/asset-manifest.json" "/manifest.json" "/static/*" "/survey/weekday-class"
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
