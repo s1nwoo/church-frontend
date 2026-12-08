@@ -9,6 +9,14 @@ function DemandBadge({ demand }) {
   return <span className="cs-badge cs-badge-ok">희망자 있음</span>;
 }
 
+// 반 대상 나이: 설문 화면의 "/ 만 a~b세" 표기와 같은 기준.
+const ageText = ({ minAge, maxAge }) => {
+  if (minAge != null && maxAge != null) return `만 ${minAge}~${maxAge}세`;
+  if (minAge != null) return `만 ${minAge}세 이상`;
+  if (maxAge != null) return `만 ${maxAge}세 이하`;
+  return '제한 없음';
+};
+
 export default function CourseSummaryCard({ course, weekdayLabel }) {
   const titleId = `cs-summary-${course.courseId}`;
   const availability = course.availability.filter(day => day.count > 0);
@@ -24,7 +32,7 @@ export default function CourseSummaryCard({ course, weekdayLabel }) {
         <table className="cs-table">
           <caption className="cs-sr-only">{course.name} 가배정 반별 수강 희망 인원</caption>
           <thead>
-            <tr><th scope="col">가배정 반</th><th scope="col">요일·시간</th><th scope="col">장소</th>
+            <tr><th scope="col">가배정 반</th><th scope="col">요일·시간</th><th scope="col">대상 나이</th><th scope="col">장소</th>
               <th scope="col">희망 인원</th><th scope="col">판단</th></tr>
           </thead>
           <tbody>
@@ -32,6 +40,7 @@ export default function CourseSummaryCard({ course, weekdayLabel }) {
               <tr key={demand.classId}>
                 <td>{demand.name}</td>
                 <td>({weekdayLabel(demand.weekday)}) {demand.startTime}~{demand.endTime}</td>
+                <td>{ageText(demand)}</td>
                 <td>{demand.room}</td>
                 <td>{demand.applicants}{demand.capacity ? ` / 정원 ${demand.capacity}` : ''}</td>
                 <td><DemandBadge demand={demand} /></td>
@@ -42,7 +51,7 @@ export default function CourseSummaryCard({ course, weekdayLabel }) {
       </div>
       {availability.length > 0 && (
         <div>
-          <p className="cs-schedule-title">"다른 요일/시간이면 가능"이라고 한 학생들의 가능 요일</p>
+          <p className="cs-schedule-title">"다른 요일/시간이면 가능"이라고 한 수강생들의 가능 요일</p>
           <ul className="cs-tally">
             {availability.map(day => <li key={day.code}>{day.label} <strong>{day.count}명</strong></li>)}
           </ul>

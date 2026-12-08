@@ -20,8 +20,9 @@ export const loginSurveyAdmin = password =>
   axios.post(`${ADMIN_API}/login`, { password }).then(res => { saveAdminToken(res.data.token); return res.data; });
 export const fetchSurveySummary = () =>
   axios.get(`${ADMIN_API}/summary`, { headers: adminHeaders() }).then(res => res.data);
-export const fetchSurveyResponses = (page = 0, size = 20) =>
-  axios.get(`${ADMIN_API}/responses`, { params: { page, size }, headers: adminHeaders() }).then(res => res.data);
+// review: true면 정리가 필요한 응답만.
+export const fetchSurveyResponses = (page = 0, review = false, size = 20) =>
+  axios.get(`${ADMIN_API}/responses`, { params: { page, size, review }, headers: adminHeaders() }).then(res => res.data);
 // closesAt: 'YYYY-MM-DDTHH:mm'(한국 시각) 또는 null(마감 해제).
 export const updateSurveyClosesAt = closesAt =>
   axios.put(`${ADMIN_API}/closes-at`, { closesAt }, { headers: adminHeaders() }).then(res => res.data);
