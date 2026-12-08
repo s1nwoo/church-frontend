@@ -194,6 +194,9 @@
 .cs-phone-note strong { color: var(--cs-text); }
 .cs-phone-note .cs-emphasis { color: var(--cs-accent); text-decoration: underline; text-underline-offset: 3px; }
 .cs-field input.cs-input-short { max-width: 160px; font-size: 20px; letter-spacing: 4px; }
+.cs-field input.cs-input-birth { max-width: 200px; }
+.cs-birth-ok { margin: 6px 0 0; color: var(--cs-ok); font-weight: 700; }
+.cs-birth-ok:empty, #cs-birth-result:empty { display: none; }
 .cs-header .cs-contact { color: var(--cs-text); }
 .cs-contact a { color: var(--cs-accent); font-weight: 700; }
 
@@ -237,4 +240,6 @@
 .cs-done .cs-done-alert { color: #e60012; font-size: 19px; font-weight: 700; line-height: 1.5; margin: 0 0 16px; }
 
 /* 수강 의향: 반 이름 옆 빨간 안내(영어동요 연령 안내 등). 좁은 화면에서는 통째로 다음 줄로 넘어간다. */
+.cs-help-list { margin: 0 0 12px; padding-left: 22px; }
+.cs-help-list li { margin-bottom: 4px; }
 .cs-class-note { display: inline-block; color: #e60012; font-weight: 700; margin-left: 4px; }

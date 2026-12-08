@@ -20,14 +20,14 @@ const summary = {
     ],
     availability: [{ code: 'MON', label: '월 16:00~', count: 1 }, { code: 'TUE', label: '화 16:00~', count: 0 }],
   }],
-  conflicts: [{ childName: '학생3', guardianPhoneLast4: '4321',
+  conflicts: [{ childName: '학생3', birthDate: '2015-01-01',
     classes: ['바이올린 A (화) 16:00~17:00', 'K-POP 댄스 초급 (화) 16:00~17:00'] }],
 };
 const responses = {
   content: [
-    { id: 7, childName: '학생1', guardianPhoneLast4: '1234', courseId: 'violin', intent: 'ATTEND', classId: 'violin-b',
+    { id: 7, childName: '학생1', birthDate: '2016-05-20', courseId: 'violin', intent: 'ATTEND', classId: 'violin-b',
       availableWeekdays: [], comment: null, createdAt: '2026-12-03T10:00:00' },
-    { id: 8, childName: '학생2', guardianPhoneLast4: '5678', courseId: 'violin', intent: 'CONDITIONAL', classId: null,
+    { id: 8, childName: '학생2', birthDate: null, courseId: 'violin', intent: 'CONDITIONAL', classId: null,
       availableWeekdays: ['MON', 'THU'], comment: null, createdAt: '2026-12-03T10:05:00' },
   ],
   page: 0, size: 20, totalElements: 2, totalPages: 1,
@@ -77,10 +77,12 @@ test('반별 희망 인원과 정원 판단, 가능 요일, 응답별 수강 의
   expect(within(violin).getByText(/월 16:00~/)).toHaveTextContent('1명');
   expect(within(violin).queryByText(/화 16:00~/)).not.toBeInTheDocument();
   const conflicts = screen.getByRole('region', { name: '시간이 겹치는 학생 1명' });
-  expect(within(conflicts).getByText(/보호자 번호 뒷자리 4321/))
+  expect(within(conflicts).getByText(/2015-01-01 \(만 \d+세\)/))
     .toHaveTextContent('바이올린 A (화) 16:00~17:00 / K-POP 댄스 초급 (화) 16:00~17:00');
 
-  expect(await screen.findByRole('cell', { name: '1234' })).toBeInTheDocument();
+  expect(await screen.findByRole('cell', { name: /^2016-05-20 \(만 \d+세\)$/ })).toBeInTheDocument();
+  // 생년월일 없이 낸 예전 응답은 관리자가 정리할 수 있게 "생년월일 없음"으로 보인다.
+  expect(screen.getByRole('cell', { name: '생년월일 없음' })).toBeInTheDocument();
   expect(screen.getByRole('cell', { name: '바이올린 B (화) 17:00~18:00' })).toBeInTheDocument();
   expect(screen.getByRole('cell', { name: '다른 요일/시간이면 수강할 수 있음: 월 16:00~, 목 16:00~' })).toBeInTheDocument();
 });

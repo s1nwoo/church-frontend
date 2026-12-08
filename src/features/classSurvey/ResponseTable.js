@@ -1,5 +1,5 @@
 import React from 'react';
-import { classLabel } from './surveyForm';
+import { birthText, classLabel } from './surveyForm';
 
 const formatDate = value => (value ? value.slice(0, 16).replace('T', ' ') : '');
 
@@ -27,7 +27,7 @@ export default function ResponseTable({ data, config, onPage, onDelete }) {
         <div className="cs-table-wrap">
           <table className="cs-table">
             <thead>
-              <tr><th scope="col">학생</th><th scope="col">보호자 번호 뒷자리</th><th scope="col">토요 강좌</th>
+              <tr><th scope="col">학생</th><th scope="col">생년월일</th><th scope="col">토요 강좌</th>
                 <th scope="col">평일 수강 의향</th><th scope="col">제출 시각</th>
                 <th scope="col"><span className="cs-sr-only">관리</span></th></tr>
             </thead>
@@ -35,7 +35,7 @@ export default function ResponseTable({ data, config, onPage, onDelete }) {
               {data.content.map(item => (
                 <tr key={item.id}>
                   <td>{item.childName}</td>
-                  <td>{item.guardianPhoneLast4}</td>
+                  <td>{birthText(item.birthDate)}</td>
                   <td>{courseName(item.courseId)}</td>
                   <td>
                     {answerText(config, item)}

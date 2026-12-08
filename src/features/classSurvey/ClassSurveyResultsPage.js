@@ -3,7 +3,7 @@ import {
   SURVEY_PATH, deleteSurveyResponse, downloadSurveyCsv, errorMessage, fetchSurveyConfig, fetchSurveyResponses,
   fetchSurveySummary, isLoginExpired,
 } from './api';
-import { weekdayLabel } from './surveyForm';
+import { birthText, weekdayLabel } from './surveyForm';
 import CourseSummaryCard from './CourseSummaryCard';
 import DeadlineCard from './DeadlineCard';
 import ResponseTable from './ResponseTable';
@@ -33,8 +33,8 @@ function ConflictList({ conflicts }) {
       <p className="cs-help">두 강좌 모두 가배정 시간에 수강하겠다고 했지만 반 시간이 겹칩니다.</p>
       <ul>
         {conflicts.map(c => (
-          <li key={`${c.childName}|${c.guardianPhoneLast4}`}>
-            <strong>{c.childName}</strong> (보호자 번호 뒷자리 {c.guardianPhoneLast4}): {c.classes.join(' / ')}
+          <li key={`${c.childName}|${c.birthDate}`}>
+            <strong>{c.childName}</strong> ({birthText(c.birthDate)}): {c.classes.join(' / ')}
           </li>
         ))}
       </ul>
@@ -83,7 +83,7 @@ export default function ClassSurveyResultsPage({ onLogout, onLoginExpired }) {
   };
   const remove = async item => {
     const courseName = config?.courses.find(c => c.id === item.courseId)?.name || item.courseId;
-    const ok = window.confirm(`${item.childName} 학생(보호자 번호 뒷자리 ${item.guardianPhoneLast4})의 ${courseName} 응답을 삭제할까요?\n삭제하면 집계와 CSV에서 빠지고, 이 학생이 ${courseName}에 다시 제출할 수 있게 됩니다.`);
+    const ok = window.confirm(`${item.childName} 학생(${birthText(item.birthDate)})의 ${courseName} 응답을 삭제할까요?\n삭제하면 집계와 CSV에서 빠지고, 이 학생이 ${courseName}에 다시 제출할 수 있게 됩니다.`);
     if (!ok) return;
     try {
       await deleteSurveyResponse(item.id);
