@@ -7,22 +7,34 @@ export const surveyConfig = {
   retentionNotice: '반 배정이 끝나면 파기합니다.',
   closesAt: null,
   open: true,
+  elementaryBornBy: 2020,
+  maxCoursesPerChild: 2,
   weekdays: [{ code: 'MON', label: '월' }, { code: 'TUE', label: '화' }, { code: 'THU', label: '목' }],
   availableWeekdays: [
     { code: 'MON', label: '월 16:00~' }, { code: 'TUE', label: '화 16:00~' }, { code: 'THU', label: '목 16:00~' },
   ],
   courses: [
     {
-      id: 'violin', name: '바이올린',
+      id: 'violin', name: '바이올린', audience: 'ELEMENTARY',
       classes: [
         { id: 'violin-a', name: '바이올린 A', weekday: 'TUE', startTime: '16:00', endTime: '17:00', room: '합주실', capacity: null },
         { id: 'violin-b', name: '바이올린 B', weekday: 'TUE', startTime: '17:00', endTime: '18:00', room: '합주실', capacity: 1 },
       ],
     },
     {
-      id: 'english-song', name: '영어노래',
+      id: 'english-song', name: '영어노래', audience: 'ELEMENTARY',
       classes: [
-        { id: 'english-song', name: '영어노래', weekday: 'MON', startTime: '18:00', endTime: '19:00', room: '합창실', capacity: null },
+        { id: 'english-song', name: '영어노래', weekday: 'MON', startTime: '18:00', endTime: '19:00', room: '합창실', capacity: null,
+          minAge: 9, maxAge: 15 },
+      ],
+    },
+    {
+      id: 'english-kids', name: '영어동요',
+      classes: [
+        { id: 'kids-small', name: '영어동요 소수정예', weekday: 'MON', startTime: '15:00', endTime: '16:00', room: '합창실',
+          capacity: null, minAge: 5, maxAge: 6 },
+        { id: 'kids-a', name: '영어동요 A', weekday: 'MON', startTime: '16:00', endTime: '17:00', room: '합창실',
+          capacity: null, minAge: 4, maxAge: 6 },
       ],
     },
   ],

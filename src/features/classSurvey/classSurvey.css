@@ -194,6 +194,9 @@
 .cs-phone-note strong { color: var(--cs-text); }
 .cs-phone-note .cs-emphasis { color: var(--cs-accent); text-decoration: underline; text-underline-offset: 3px; }
 .cs-field input.cs-input-short { max-width: 160px; font-size: 20px; letter-spacing: 4px; }
+.cs-field input.cs-input-birth { max-width: 200px; }
+.cs-birth-ok { margin: 6px 0 0; color: var(--cs-ok); font-weight: 700; }
+.cs-birth-ok:empty, #cs-birth-result:empty { display: none; }
 .cs-header .cs-contact { color: var(--cs-text); }
 .cs-contact a { color: var(--cs-accent); font-weight: 700; }
 

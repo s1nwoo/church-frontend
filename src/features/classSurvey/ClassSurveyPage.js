@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { errorMessage, fetchSurveyConfig, submitSurvey } from './api';
 import {
   STEPS, answeredCourseIds, buildPayload, groupFieldErrors, initialForm, nextChildForm, openStepCount, sameChildForm,
-  selectedCourse, studentKey,
+  selectedCourse, studentKey, parseBirthDate, courseEligible, classEligible,
 } from './surveyForm';
 import ApplicantSection from './ApplicantSection';
 import ConsentSection from './ConsentSection';
@@ -94,7 +94,10 @@ export default function ClassSurveyPage() {
       // 같은 학생이 이 강좌로 이미 냈으면 서버 안내(기관 문의처 포함)를 위에 보여 주고 강좌 칸을 표시한다.
       const isDuplicate = data?.code === 'ALREADY_SUBMITTED';
       if (isDuplicate) markAnswered();
-      const duplicate = isDuplicate ? { courseId: ['이 학생은 이 강좌에 이미 응답했습니다.'] } : {};
+      // 한 학생이 강좌 2개를 이미 냈으면(TOO_MANY_COURSES) 서버 안내를 위에 보여 주고 강좌 칸에도 짧게 알린다.
+      const tooMany = data?.code === 'TOO_MANY_COURSES';
+      const duplicate = isDuplicate ? { courseId: ['이 학생은 이 강좌에 이미 응답했습니다.'] }
+        : tooMany ? { courseId: [`한 학생은 강좌 ${config.maxCoursesPerChild ?? 2}개까지 응답할 수 있습니다.`] } : {};
       setError({
         message: errorMessage(err, '제출하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.'),
         fields: { ...groupFieldErrors(data?.errors), ...duplicate },
@@ -139,9 +142,12 @@ export default function ClassSurveyPage() {
       <p>응답해 주신 모든 분께 감사드립니다.</p></section></Shell>;
   }
   const answeredIds = answeredCourseIds(answered, form);
+  const birth = parseBirthDate(form.birthDate);
+  const eligibleCourse = c => !birth || courseEligible(config, c, birth);
   if (result) {
-    const doneNames = config.courses.filter(c => answeredIds.includes(c.id)).map(c => c.name);
-    const hasMoreCourses = doneNames.length < config.courses.length;
+    // 한 학생은 강좌 maxCoursesPerChild개까지 응답한다. 다 채웠거나 나이에 맞는 강좌가 더 없으면 이어 갈 버튼을 숨긴다.
+    const hasMoreCourses = answeredIds.length < (config.maxCoursesPerChild ?? Infinity)
+      && config.courses.some(c => !answeredIds.includes(c.id) && eligibleCourse(c));
     const justAnswered = selectedCourse(config, form)?.name;
     return (
       <Shell>{header}
@@ -175,14 +181,16 @@ export default function ClassSurveyPage() {
     ),
     applicant: (
       <ApplicantSection form={form} onChange={update} onNameDone={() => setNameConfirmed(true)} nameDone={nameConfirmed}
-        showPhone={nameConfirmed || form.guardianPhoneLast4 !== ''} errors={error.fields} />
+        showBirth={nameConfirmed || form.birthDate !== ''} maxCourses={config.maxCoursesPerChild ?? 2}
+        errors={error.fields} />
     ),
     course: (
       <CoursePicker config={config} value={form.courseId} onChange={chooseCourse} errors={error.fields.courseId}
-        answered={answeredIds.filter(id => id !== form.courseId)} />
+        answered={answeredIds.filter(id => id !== form.courseId)} isEligible={eligibleCourse} />
     ),
     intent: course && (
-      <CourseAnswerCard config={config} course={course} form={form} onChange={update} errors={error.fields} />
+      <CourseAnswerCard config={config} course={course} form={form} onChange={update} errors={error.fields}
+        isEligible={option => !birth || classEligible(config, course, option, birth)} />
     ),
     finish: (
       <section className="cs-card" aria-labelledby="cs-finish-title">
