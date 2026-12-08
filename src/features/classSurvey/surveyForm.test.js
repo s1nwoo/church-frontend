@@ -1,4 +1,4 @@
-import { ageOn, birthText, classEligible, courseEligible, parseBirthDate } from './surveyForm';
+import { ageOn, birthText, classEligible, classLabel, courseEligible, parseBirthDate } from './surveyForm';
 import { surveyConfig } from './testConfig';
 
 const TODAY = new Date(2026, 11, 8); // 2026-12-08
@@ -35,4 +35,11 @@ test('초등 강좌는 2020년생 이전만, 반 나이 범위가 있으면 그 
 test('관리자 화면 생년월일 표기에 만 나이를 붙이고, 예전 응답은 "생년월일 없음"', () => {
   expect(birthText('2020-03-15', TODAY)).toBe('2020-03-15 (만 6세)');
   expect(birthText(null, TODAY)).toBe('생년월일 없음');
+});
+
+test('반 표기: 나이 범위는 "만 a~b세", 하한만 있으면 "만 7세 이상"', () => {
+  const option = ages => ({ name: '바이올린 A', weekday: 'TUE', startTime: '16:00', endTime: '17:00', ...ages });
+  expect(classLabel(surveyConfig, option({ minAge: 4, maxAge: 6 }))).toBe('바이올린 A (화) 16:00~17:00 / 만 4~6세');
+  expect(classLabel(surveyConfig, option({ minAge: 7 }))).toBe('바이올린 A (화) 16:00~17:00 / 만 7세 이상');
+  expect(classLabel(surveyConfig, option({}))).toBe('바이올린 A (화) 16:00~17:00');
 });

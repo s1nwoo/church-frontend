@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import FieldError from './FieldError';
 import { ageOn, parseBirthDate } from './surveyForm';
 
-// 기본 정보는 학생 이름과 생년월일 6자리뿐이다. 생년월일은 같은 이름의 학생을 구분하고, 나이에 맞는 반만 고르게 하는 데 쓴다.
+// 기본 정보는 수강생 이름과 생년월일 6자리뿐이다. 생년월일은 같은 이름의 학생을 구분하고, 나이에 맞는 반만 고르게 하는 데 쓴다.
 // 이름을 다 적고 [다음] 버튼(또는 키보드의 "다음")을 누르거나 칸을 벗어나면, 생년월일 칸이 이름 칸 "위에" 나타나고
 // 바로 입력할 수 있게 된다. 키보드의 "다음" 키를 찾기 어려운 분도 있어 이름 칸 옆에 [다음] 버튼을 둔다.
 export default function ApplicantSection({ form, onChange, onNameDone, nameDone, showBirth, maxCourses, errors }) {
@@ -35,15 +35,15 @@ export default function ApplicantSection({ form, onChange, onNameDone, nameDone,
   return (
     <section className="cs-card" aria-labelledby="cs-applicant-title">
       <h2 id="cs-applicant-title">기본 정보</h2>
-      <p className="cs-help">
-        토요일에 수강하는 자녀가 여러 명이면 수강생별로 따로 응답해 주세요.
-        한 학생이 토요 강좌를 두 개 듣는다면 강좌마다 따로 응답해 주세요. 한 학생은 강좌 {maxCourses}개까지,
-        같은 강좌는 한 번만 응답할 수 있습니다.
-      </p>
+      <ol className="cs-help cs-help-list">
+        <li>토요일에 수강하는 자녀가 여러 명이면 수강생별로 따로 응답해 주세요.</li>
+        <li>한 수강생이 토요 강좌를 두 개 듣는다면 강좌마다 따로 응답해 주세요.</li>
+        <li>한 수강생은 강좌 {maxCourses}개까지, 같은 강좌는 한 번만 응답할 수 있습니다.</li>
+      </ol>
       {showBirth && <BirthDateField form={form} onChange={onChange} inputRef={birthRef} onKeyDown={blockEnter}
         invalid={invalid('birthDate')} errors={errors.birthDate} />}
       <div className="cs-field">
-        <label htmlFor="cs-childName">학생 이름</label>
+        <label htmlFor="cs-childName">수강생 이름</label>
         <div className="cs-name-row">
           <input id="cs-childName" name="childName" type="text" autoComplete="off" maxLength={50}
             enterKeyHint="next" data-autofocus value={form.childName} aria-invalid={invalid('childName')}
@@ -54,7 +54,7 @@ export default function ApplicantSection({ form, onChange, onNameDone, nameDone,
         </div>
         {!nameDone && (
           <p className={askName ? 'cs-help cs-help-alert' : 'cs-help'} id="cs-name-help" role={askName ? 'alert' : undefined}>
-            {askName ? '학생 이름을 먼저 적어 주세요.' : '이름을 적고 [다음] 버튼을 누르세요.'}
+            {askName ? '수강생 이름을 먼저 적어 주세요.' : '이름을 적고 [다음] 버튼을 누르세요.'}
           </p>
         )}
         <FieldError messages={errors.childName} />

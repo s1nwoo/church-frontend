@@ -96,8 +96,8 @@ export default function ClassSurveyPage() {
       if (isDuplicate) markAnswered();
       // 한 학생이 강좌 2개를 이미 냈으면(TOO_MANY_COURSES) 서버 안내를 위에 보여 주고 강좌 칸에도 짧게 알린다.
       const tooMany = data?.code === 'TOO_MANY_COURSES';
-      const duplicate = isDuplicate ? { courseId: ['이 학생은 이 강좌에 이미 응답했습니다.'] }
-        : tooMany ? { courseId: [`한 학생은 강좌 ${config.maxCoursesPerChild ?? 2}개까지 응답할 수 있습니다.`] } : {};
+      const duplicate = isDuplicate ? { courseId: ['이 수강생은 이 강좌에 이미 응답했습니다.'] }
+        : tooMany ? { courseId: [`한 수강생은 강좌 ${config.maxCoursesPerChild ?? 2}개까지 응답할 수 있습니다.`] } : {};
       setError({
         message: errorMessage(err, '제출하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.'),
         fields: { ...groupFieldErrors(data?.errors), ...duplicate },
@@ -126,7 +126,11 @@ export default function ClassSurveyPage() {
   }
   if (!config) return <Shell><p className="cs-card" role="status">설문을 불러오고 있습니다.</p></Shell>;
 
-  const header = (
+  // 동의에 체크하면 안내(제목·소개·문의처)를 모두 접어 진행 막대와 지금 답할 단계가 화면 맨 위에 오게 한다.
+  // 제목은 화면 읽기 프로그램용으로만 남긴다.
+  const header = config.open && form.consent ? (
+    <header ref={topRef}><h1 className="cs-sr-only">{config.title}</h1></header>
+  ) : (
     <header className="cs-header" ref={topRef}>
       <p className="cs-eyebrow">{config.organizer}</p>
       <h1>{config.title}</h1>
@@ -156,13 +160,13 @@ export default function ClassSurveyPage() {
           {/* 강좌를 여러 개 듣는 학생이 나머지 강좌를 빠뜨리지 않도록 제목과 같은 크기의 빨간 글씨로 알린다. */}
           {hasMoreCourses && (
             <p className="cs-done-alert">
-              강좌를 2개 이상 듣는다면 [이 학생의 다른 토요 강좌도 응답하기] 버튼을 클릭해 주세요!
+              강좌를 2개 이상 듣는다면 [이 수강생의 다른 토요 강좌도 응답하기] 버튼을 클릭해 주세요!
             </p>
           )}
           <div className="cs-done-actions">
             {hasMoreCourses && (
               <button type="button" className="cs-button" onClick={() => restart(sameChildForm, true)}>
-                이 학생의 다른 토요 강좌도 응답하기
+                이 수강생의 다른 토요 강좌도 응답하기
               </button>
             )}
             <button type="button" className={hasMoreCourses ? 'cs-button cs-button-secondary' : 'cs-button'}

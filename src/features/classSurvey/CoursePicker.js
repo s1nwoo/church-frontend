@@ -11,11 +11,11 @@ export default function CoursePicker({ config, value, onChange, errors, answered
         <legend id="cs-courses-title" className="cs-legend-title">토요일에 수강 중인 강좌 (택 1)</legend>
         <p className="cs-help">
           현재 수강 중인 토요일 강좌를 선택해 주세요. 두 강좌를 듣고 있다면 강좌마다 따로 응답해 주세요.
-          학생 나이에 맞지 않는 강좌는 고를 수 없습니다.
+          수강생 나이에 맞지 않는 강좌는 고를 수 없습니다.
         </p>
         {noneEligible && (
           <p className="cs-help cs-help-alert" role="alert">
-            학생 나이에 맞는 강좌가 없습니다. 생년월일을 다시 확인하시거나 {config.organizer}
+            수강생 나이에 맞는 강좌가 없습니다. 생년월일을 다시 확인하시거나 {config.organizer}
             {config.contact && `(${config.contact})`}로 문의해 주세요.
           </p>
         )}

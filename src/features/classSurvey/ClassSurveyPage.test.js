@@ -16,7 +16,7 @@ const BIRTH = '생년월일 6자리';
 const type = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 // 이름을 적고 이름 칸 옆 [다음] 버튼을 누른다.
 const typeName = value => {
-  type('학생 이름', value);
+  type('수강생 이름', value);
   fireEvent.click(screen.getByRole('button', { name: '다음' }));
 };
 
@@ -45,23 +45,28 @@ test('동의 → 기본 정보 → 강좌 → 수강 의향 → 마무리 순서
   await screen.findByRole('heading', { name: surveyConfig.title });
   expect(stepTitles()).toEqual(['동의']);
   expect(screen.getByText('5단계 중 1단계')).toBeInTheDocument();
-  expect(screen.queryByLabelText('학생 이름')).not.toBeInTheDocument();
+  expect(screen.queryByLabelText('수강생 이름')).not.toBeInTheDocument();
 
+  expect(screen.getByText('2027년부터 토요일 강좌가 평일로 변경됩니다.')).toBeInTheDocument();
   fireEvent.click(screen.getByLabelText(/개인정보 수집·이용에 동의합니다/));
   expect(stepTitles()).toEqual(['기본 정보', '동의']);
-  expect(screen.getByLabelText('학생 이름')).toHaveFocus();
+  // 동의하면 진행 막대 위의 안내(소개·문의처)는 모두 숨기고, 제목은 화면 읽기 프로그램용으로만 남긴다.
+  expect(screen.queryByText('2027년부터 토요일 강좌가 평일로 변경됩니다.')).not.toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: '02-000-0000' })).not.toBeInTheDocument();
+  expect(screen.getByRole('heading', { level: 1, name: surveyConfig.title })).toHaveClass('cs-sr-only');
+  expect(screen.getByLabelText('수강생 이름')).toHaveFocus();
   // 이름 없이 [다음]을 누르면 이름부터 적으라고 알려 준다.
   expect(screen.getByText('이름을 적고 [다음] 버튼을 누르세요.')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: '다음' }));
-  expect(screen.getByRole('alert')).toHaveTextContent('학생 이름을 먼저 적어 주세요.');
+  expect(screen.getByRole('alert')).toHaveTextContent('수강생 이름을 먼저 적어 주세요.');
   // 이름을 다 적고 [다음]을 눌러야 생년월일 칸이 이름 칸 위에 나타나고, [다음] 버튼은 사라진다.
-  type('학생 이름', '테스트학생');
+  type('수강생 이름', '테스트학생');
   expect(screen.queryByLabelText(BIRTH)).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: '다음' }));
   expect(screen.queryByRole('button', { name: '다음' })).not.toBeInTheDocument();
   const birth = screen.getByLabelText(BIRTH);
   expect(birth).toHaveFocus();
-  expect(birth.compareDocumentPosition(screen.getByLabelText('학생 이름')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(birth.compareDocumentPosition(screen.getByLabelText('수강생 이름')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   type(BIRTH, '15010');
   expect(screen.queryByRole('radio', { name: '바이올린' })).not.toBeInTheDocument();
 
@@ -82,16 +87,21 @@ test('동의 → 기본 정보 → 강좌 → 수강 의향 → 마무리 순서
   expect(screen.getByRole('button', { name: '응답 제출하기' })).toBeInTheDocument();
 });
 
-test('기본 정보는 학생 이름과 생년월일 6자리만 받고, 기관 연락처를 보여 준다', async () => {
+test('기본 정보는 수강생 이름과 생년월일 6자리만 받고, 안내를 번호 목록으로 보여 준다', async () => {
   render(<ClassSurveyPage />);
   await fillApplicant();
 
   expect(screen.getByLabelText(BIRTH)).toHaveValue('150101');
   expect(screen.queryByLabelText(/휴대전화/)).not.toBeInTheDocument();
   expect(screen.getByText('예: 2020년 3월 15일생 → 200315')).toBeInTheDocument();
-  expect(screen.getByText(/한 학생은 강좌 2개까지,\s*같은 강좌는 한 번만 응답할 수 있습니다/)).toBeInTheDocument();
-  expect(screen.getByText(/학생 이름, 생년월일, 수강 중인 강좌/)).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: '02-000-0000' })).toHaveAttribute('href', 'tel:020000000');
+  expect(screen.getByText(/한 수강생은 강좌 2개까지,\s*같은 강좌는 한 번만 응답할 수 있습니다/)).toBeInTheDocument();
+  expect(screen.getByText(/수강생 이름, 생년월일, 수강 중인 강좌/)).toBeInTheDocument();
+  const applicant = screen.getByRole('region', { name: '기본 정보' });
+  expect(within(applicant).getAllByRole('listitem').map(item => item.textContent)).toEqual([
+    '토요일에 수강하는 자녀가 여러 명이면 수강생별로 따로 응답해 주세요.',
+    '한 수강생이 토요 강좌를 두 개 듣는다면 강좌마다 따로 응답해 주세요.',
+    '한 수강생은 강좌 2개까지, 같은 강좌는 한 번만 응답할 수 있습니다.',
+  ]);
 });
 
 test('강좌는 하나만 고르고, 고른 강좌의 가배정 반 중 하나를 골라 보낸다', async () => {
@@ -120,12 +130,12 @@ test('강좌는 하나만 고르고, 고른 강좌의 가배정 반 중 하나�
 
   fireEvent.click(screen.getByRole('button', { name: '다른 자녀도 응답하기' }));
   expect(screen.queryByLabelText(BIRTH)).not.toBeInTheDocument();
-  expect(screen.getByLabelText('학생 이름')).toHaveValue('');
-  expect(screen.getByLabelText('학생 이름')).toHaveFocus();
+  expect(screen.getByLabelText('수강생 이름')).toHaveValue('');
+  expect(screen.getByLabelText('수강생 이름')).toHaveFocus();
   expect(screen.queryByRole('radio', { name: '바이올린' })).not.toBeInTheDocument();
   // 키보드의 "다음"(Enter)으로도 넘어간다.
-  type('학생 이름', '동생');
-  fireEvent.keyDown(screen.getByLabelText('학생 이름'), { key: 'Enter' });
+  type('수강생 이름', '동생');
+  fireEvent.keyDown(screen.getByLabelText('수강생 이름'), { key: 'Enter' });
   expect(screen.getByLabelText(BIRTH)).toHaveFocus();
   // 유아(만 4세)는 영어동요만 고를 수 있고, 초등 강좌는 회색으로 막힌다.
   type(BIRTH, '220301');
@@ -136,7 +146,7 @@ test('강좌는 하나만 고르고, 고른 강좌의 가배정 반 중 하나�
   expect(within(choiceCard()).getByRole('radio', { name: '영어동요 A (월) 16:00~17:00 / 만 4~6세' })).toBeEnabled();
 });
 
-test('같은 학생의 다른 토요 강좌는 이름·생년월일을 그대로 두고 이어서 응답하며, 응답한 강좌는 다시 고를 수 없다', async () => {
+test('같은 수강생의 다른 토요 강좌는 이름·생년월일을 그대로 두고 이어서 응답하며, 응답한 강좌는 다시 고를 수 없다', async () => {
   axios.post.mockResolvedValue({ data: '' });
   render(<ClassSurveyPage />);
   await fillApplicant();
@@ -145,11 +155,11 @@ test('같은 학생의 다른 토요 강좌는 이름·생년월일을 그대로
   submit();
 
   expect(await screen.findByRole('heading', { name: '응답이 접수되었습니다. (테스트학생 | 바이올린)' })).toBeInTheDocument();
-  expect(screen.getByText(/강좌를 2개 이상 듣는다면 \[이 학생의 다른 토요 강좌도 응답하기\] 버튼을 클릭해 주세요!$/))
+  expect(screen.getByText(/강좌를 2개 이상 듣는다면 \[이 수강생의 다른 토요 강좌도 응답하기\] 버튼을 클릭해 주세요!$/))
     .toHaveClass('cs-done-alert');
-  fireEvent.click(screen.getByRole('button', { name: '이 학생의 다른 토요 강좌도 응답하기' }));
+  fireEvent.click(screen.getByRole('button', { name: '이 수강생의 다른 토요 강좌도 응답하기' }));
 
-  expect(screen.getByLabelText('학생 이름')).toHaveValue('테스트학생');
+  expect(screen.getByLabelText('수강생 이름')).toHaveValue('테스트학생');
   expect(screen.getByLabelText(BIRTH)).toHaveValue('150101');
   expect(screen.getByRole('radio', { name: /바이올린/ })).toBeDisabled();
   expect(screen.getByText('(응답 완료)')).toBeInTheDocument();
@@ -160,7 +170,7 @@ test('같은 학생의 다른 토요 강좌는 이름·생년월일을 그대로
   expect(await screen.findByRole('heading', { name: '응답이 접수되었습니다. (테스트학생 | 영어노래)' })).toBeInTheDocument();
   expect(axios.post.mock.calls[1][1]).toMatchObject({ childName: '테스트학생', courseId: 'english-song', intent: 'DECLINE' });
   // 강좌 2개를 응답했으면 같은 학생으로 이어 갈 버튼과 빨간 안내는 숨긴다.
-  expect(screen.queryByRole('button', { name: '이 학생의 다른 토요 강좌도 응답하기' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: '이 수강생의 다른 토요 강좌도 응답하기' })).not.toBeInTheDocument();
   expect(screen.queryByText(/^강좌를 2개 이상 듣는다면/)).not.toBeInTheDocument();
 
   fireEvent.click(screen.getByRole('button', { name: '다른 자녀도 응답하기' }));
@@ -169,8 +179,8 @@ test('같은 학생의 다른 토요 강좌는 이름·생년월일을 그대로
   expect(screen.getByRole('radio', { name: '바이올린' })).toBeEnabled();
 });
 
-test('한 학생이 강좌 2개를 이미 냈으면 접수하지 않고 문의처를 안내한다', async () => {
-  const message = '이 학생은 이미 강좌 2개에 응답했습니다. 한 학생은 강좌 2개까지 응답할 수 있습니다.';
+test('한 수강생이 강좌 2개를 이미 냈으면 접수하지 않고 문의처를 안내한다', async () => {
+  const message = '이 수강생은 이미 강좌 2개에 응답했습니다. 한 수강생은 강좌 2개까지 응답할 수 있습니다.';
   axios.post.mockRejectedValue({ response: { status: 409, data: { code: 'TOO_MANY_COURSES', message, errors: [] } } });
   render(<ClassSurveyPage />);
   await fillApplicant();
@@ -179,7 +189,7 @@ test('한 학생이 강좌 2개를 이미 냈으면 접수하지 않고 문의�
   submit();
 
   expect(await screen.findByRole('alert')).toHaveTextContent(message);
-  expect(screen.getByText('한 학생은 강좌 2개까지 응답할 수 있습니다.')).toBeInTheDocument();
+  expect(screen.getByText('한 수강생은 강좌 2개까지 응답할 수 있습니다.')).toBeInTheDocument();
 });
 
 test('없는 날짜는 알려 주고, 나이에 맞는 강좌가 하나도 없으면 문의처를 안내한다', async () => {
@@ -192,7 +202,7 @@ test('없는 날짜는 알려 주고, 나이에 맞는 강좌가 하나도 없�
   expect(screen.queryByRole('radio', { name: /바이올린/ })).not.toBeInTheDocument();
 
   type(BIRTH, '250101');
-  expect(screen.getByRole('alert')).toHaveTextContent('학생 나이에 맞는 강좌가 없습니다.');
+  expect(screen.getByRole('alert')).toHaveTextContent('수강생 나이에 맞는 강좌가 없습니다.');
   screen.getAllByRole('radio').forEach(radio => expect(radio).toBeDisabled());
 });
 
@@ -239,8 +249,8 @@ test('서버가 알려 준 입력 오류를 요약과 해당 칸 아래에 보�
   expect(within(choiceCard()).getByText(weekdayError)).toBeInTheDocument();
 });
 
-test('같은 학생이 같은 강좌로 이미 냈으면 접수하지 않고 문의처를 안내한다', async () => {
-  const message = '이 학생은 바이올린에 이미 응답했습니다. 내용을 바꾸시려면 테스트 기관(02-000-0000)로 문의해 주세요.';
+test('같은 수강생이 같은 강좌로 이미 냈으면 접수하지 않고 문의처를 안내한다', async () => {
+  const message = '이 수강생은 바이올린에 이미 응답했습니다. 내용을 바꾸시려면 테스트 기관(02-000-0000)로 문의해 주세요.';
   axios.post.mockRejectedValue({ response: { status: 409, data: { code: 'ALREADY_SUBMITTED', message, errors: [] } } });
   render(<ClassSurveyPage />);
   await fillApplicant();
@@ -249,7 +259,7 @@ test('같은 학생이 같은 강좌로 이미 냈으면 접수하지 않고 문
   submit();
 
   expect(await screen.findByRole('alert')).toHaveTextContent(message);
-  expect(screen.getByText('이 학생은 이 강좌에 이미 응답했습니다.')).toBeInTheDocument();
+  expect(screen.getByText('이 수강생은 이 강좌에 이미 응답했습니다.')).toBeInTheDocument();
   expect(screen.queryByRole('heading', { name: /^응답이 접수되었습니다./ })).not.toBeInTheDocument();
 });
 

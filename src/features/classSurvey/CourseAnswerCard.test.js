@@ -27,4 +27,17 @@ test('나이 범위가 없는 반은 시간까지만 보여 준다', () => {
 
   expect(screen.getByRole('radio', { name: '바이올린 A (화) 16:00~17:00' })).toBeEnabled();
   expect(screen.queryByText(/나이 대상 아님/)).not.toBeInTheDocument();
+  expect(screen.queryByText('신청 나이가 변경될 수 있습니다')).not.toBeInTheDocument();
+});
+
+test('K-POP 댄스·플루트는 반마다 "신청 나이가 변경될 수 있습니다"를 빨간 글씨로 덧붙인다', () => {
+  const flute = {
+    id: 'flute', name: '플루트',
+    classes: [{ id: 'flute-group', name: '플루트 10명', weekday: 'MON', startTime: '17:00', endTime: '18:00', minAge: 7 }],
+  };
+  renderCard(flute);
+
+  expect(screen.getByText('신청 나이가 변경될 수 있습니다')).toHaveClass('cs-class-note');
+  expect(screen.getByRole('radio', { name: '플루트 10명 (월) 17:00~18:00 / 만 7세 이상 신청 나이가 변경될 수 있습니다' }))
+    .toBeEnabled();
 });
