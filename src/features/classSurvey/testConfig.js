@@ -9,6 +9,7 @@ export const surveyConfig = {
   open: true,
   elementaryBornBy: 2020,
   maxCoursesPerChild: 2,
+  ageLimits: true,
   weekdays: [{ code: 'MON', label: '월' }, { code: 'TUE', label: '화' }, { code: 'THU', label: '목' }],
   availableWeekdays: [
     { code: 'MON', label: '월 16:00~' }, { code: 'TUE', label: '화 16:00~' }, { code: 'THU', label: '목 16:00~' },

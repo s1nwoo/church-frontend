@@ -10,7 +10,7 @@ const CLASS_NOTES = {
 };
 
 // 고른 강좌의 가배정 반 중 하나 / 다른 요일이면 가능(+요일) / 평일 불가 중 하나를 고른다.
-// 학생 나이에 맞지 않는 반은 회색으로 보여 주되 고를 수 없게 막는다. "다른 요일"·"평일 불가"는 나이와 관계없다.
+// 나이 제한이 켜져 있으면 수강생 나이에 맞지 않는 반은 회색으로 보여 주되 고를 수 없게 막는다. "다른 요일"·"평일 불가"는 나이와 관계없다.
 export default function CourseAnswerCard({ config, course, form, onChange, errors, isEligible = () => true }) {
   const intentLabel = code => config.intents.find(i => i.code === code)?.label || code;
   const toggleWeekday = code => onChange('availableWeekdays', form.availableWeekdays.includes(code)
@@ -32,7 +32,8 @@ export default function CourseAnswerCard({ config, course, form, onChange, error
       <fieldset>
         <legend id="cs-choice-title" className="cs-legend-title">{course.name} 평일 수강 의향</legend>
         <p className="cs-help">
-          아래 가배정 시간 중 수강 의향이 있는 강좌를 선택해 주세요. 수강생 나이에 맞지 않는 반은 고를 수 없습니다.
+          아래 가배정 시간 중 수강 의향이 있는 강좌를 선택해 주세요.
+          {config.ageLimits && ' 수강생 나이에 맞지 않는 반은 고를 수 없습니다.'}
         </p>
         {course.classes.map(o => (
           <React.Fragment key={o.id}>{option(o.id, classLabel(config, o), !isEligible(o), classNote)}</React.Fragment>

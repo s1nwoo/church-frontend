@@ -242,4 +242,8 @@
 /* 수강 의향: 반 이름 옆 빨간 안내(영어동요 연령 안내 등). 좁은 화면에서는 통째로 다음 줄로 넘어간다. */
 .cs-help-list { margin: 0 0 12px; padding-left: 22px; }
 .cs-help-list li { margin-bottom: 4px; }
+.cs-review-list { list-style: none; padding: 0; margin: 0 0 12px; }
+.cs-review-list li { margin-bottom: 8px; }
+.cs-review-list .cs-help { margin: 4px 0 0; }
+.cs-issue { display: inline-block; margin-left: 6px; font-size: 12px; }
 .cs-class-note { display: inline-block; color: #e60012; font-weight: 700; margin-left: 4px; }
