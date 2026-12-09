@@ -146,7 +146,8 @@ export default function ClassSurveyPage() {
       <p>응답해 주신 모든 분께 감사드립니다.</p></section></Shell>;
   }
   const answeredIds = answeredCourseIds(answered, form);
-  const birth = parseBirthDate(form.birthDate);
+  // 나이 제한(config.ageLimits)이 꺼져 있으면 생년월일은 받기만 하고 강좌·반을 나이로 막지 않는다.
+  const birth = config.ageLimits ? parseBirthDate(form.birthDate) : null;
   const eligibleCourse = c => !birth || courseEligible(config, c, birth);
   if (result) {
     // 한 학생은 강좌 maxCoursesPerChild개까지 응답한다. 다 채웠거나 나이에 맞는 강좌가 더 없으면 이어 갈 버튼을 숨긴다.

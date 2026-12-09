@@ -288,3 +288,19 @@ test('안내 문구는 조사 목적을 빨간 굵은 글씨로, 부탁 문장�
   expect(screen.getByText('변경된 수업 요일과 시간에도 계속 수강하실지 알려주세요.')).toHaveClass('cs-intro-ask');
   expect(screen.getByText(/토요일 강좌를 2개 이상 듣는다면 강좌별로 참여해 주세요!/)).toHaveClass('cs-intro-note');
 });
+
+test('나이 제한을 끄면 생년월일은 받되 모든 강좌·반을 고를 수 있다', async () => {
+  axios.get.mockResolvedValue({ data: { ...surveyConfig, ageLimits: false } });
+  render(<ClassSurveyPage />);
+  await screen.findByRole('heading', { name: surveyConfig.title });
+  fireEvent.click(screen.getByLabelText(/개인정보 수집·이용에 동의합니다/));
+  typeName('테스트학생');
+  type(BIRTH, '220301');
+
+  expect(screen.queryByText(/나이 대상 아님/)).not.toBeInTheDocument();
+  expect(screen.queryByText(/나이에 맞지 않는 강좌는 고를 수 없습니다/)).not.toBeInTheDocument();
+  screen.getAllByRole('radio').forEach(radio => expect(radio).toBeEnabled());
+  chooseCourse('영어동요');
+  expect(within(choiceCard()).getByRole('radio', { name: '영어동요 소수정예 (월) 15:00~16:00 / 만 5~6세' })).toBeEnabled();
+  expect(within(choiceCard()).queryByText(/나이에 맞지 않는 반은 고를 수 없습니다/)).not.toBeInTheDocument();
+});
