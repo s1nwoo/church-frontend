@@ -171,6 +171,22 @@ test('강좌 비교 표에서 그 강좌 응답만 바로 볼 수 있다', async
   expect(screen.getByLabelText('토요 강좌')).toHaveValue('violin');
 });
 
+test('엑셀 다운로드는 xlsx 파일 이름으로 내려받는다', async () => {
+  const createObjectURL = jest.fn(() => 'blob:excel');
+  const revokeObjectURL = jest.fn();
+  Object.assign(URL, { createObjectURL, revokeObjectURL });
+  const click = jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function save() {
+    expect(this.download).toMatch(/^평일강좌_수요조사_\d{4}-\d{2}-\d{2}\.xlsx$/);
+  });
+  loggedIn();
+
+  fireEvent.click(await screen.findByRole('button', { name: '엑셀 다운로드' }));
+  await waitFor(() => expect(click).toHaveBeenCalledTimes(1));
+  expect(axios.get).toHaveBeenCalledWith('/api/class-survey/admin/responses/export', { responseType: 'blob', headers });
+  expect(revokeObjectURL).toHaveBeenCalledWith('blob:excel');
+  click.mockRestore();
+});
+
 test('관리자가 마감 시각을 정하고 지울 수 있다', async () => {
   const confirm = jest.spyOn(window, 'confirm').mockReturnValue(true);
   axios.put.mockResolvedValue({ data: {} });
