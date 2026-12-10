@@ -73,7 +73,18 @@ test('반별 희망 인원과 정원 판단, 가능 요일, 응답별 수강 의
   loggedIn();
   const violin = await screen.findByRole('region', { name: /바이올린/ });
 
-  expect(screen.getByText(/^총 응답/)).toHaveTextContent(/^총 응답 3건 · 수강생 3명 · 마지막 응답/);
+  // 맨 위 숫자 타일: 할 일(확인 필요·시간 겹침)이 있으면 글자로도 알려 준다.
+  const kpis = screen.getByRole('region', { name: '한눈에 보기' });
+  expect(within(kpis).getByRole('link', { name: /총 응답\s*3건/ })).toBeInTheDocument();
+  expect(within(kpis).getByText('3명')).toBeInTheDocument();
+  expect(within(kpis).getByRole('link', { name: /확인 필요\s*2건\s*정리할 응답이 있습니다/ })).toBeInTheDocument();
+  expect(within(kpis).getByRole('link', { name: /시간 겹침\s*1명/ })).toBeInTheDocument();
+  expect(within(kpis).getByText('응답 받는 중')).toBeInTheDocument();
+  expect(screen.getByText(/^마지막 응답 2026-12-03 10:05/)).toBeInTheDocument();
+  // 강좌 비교 표: 의향 수를 글자로 적고, 희망이 가장 많은 반을 보여 준다.
+  const overview = screen.getByRole('region', { name: '강좌별 한눈 비교' });
+  expect(within(overview).getByText(/가배정 수강/)).toHaveTextContent('가배정 수강 2 · 다른 요일 가능 1 · 수강 불가 0');
+  expect(within(overview).getByRole('cell', { name: '바이올린 B 2명' })).toBeInTheDocument();
   // 반마다 대상 나이를 설문 화면과 같은 기준으로 보여 준다.
   expect(within(violin).getByRole('cell', { name: '만 7세 이상' })).toBeInTheDocument();
   expect(within(violin).getByRole('cell', { name: '제한 없음' })).toBeInTheDocument();
@@ -129,6 +140,35 @@ test('확인이 필요한 응답을 종류별로 알려 주고, 그 응답만 �
     { params: { page: 0, size: 20, review: true }, headers }));
   expect(await screen.findByRole('heading', { name: /^확인이 필요한 응답 3건$/ })).toBeInTheDocument();
   expect(within(review).getByRole('button', { name: '전체 응답 보기' })).toBeInTheDocument();
+});
+
+test('응답 목록을 강좌·이름으로 거르고, 조건을 지울 수 있다', async () => {
+  loggedIn();
+  const list = await screen.findByRole('region', { name: /^응답 목록/ });
+  const lastParams = () => axios.get.mock.calls.filter(([url]) => url === '/api/class-survey/admin/responses').at(-1)[1].params;
+
+  fireEvent.change(within(list).getByLabelText('토요 강좌'), { target: { value: 'violin' } });
+  await waitFor(() => expect(lastParams()).toEqual({ page: 0, size: 20, review: false, course: 'violin' }));
+
+  fireEvent.change(within(list).getByLabelText('수강생 이름'), { target: { value: ' 학생 ' } });
+  fireEvent.click(within(list).getByRole('button', { name: '찾기' }));
+  await waitFor(() => expect(lastParams()).toEqual({ page: 0, size: 20, review: false, course: 'violin', q: '학생' }));
+
+  fireEvent.click(within(list).getByRole('checkbox', { name: '확인이 필요한 응답만' }));
+  await waitFor(() => expect(lastParams()).toEqual({ page: 0, size: 20, review: true, course: 'violin', q: '학생' }));
+
+  fireEvent.click(await screen.findByRole('button', { name: '조건 지우기' }));
+  await waitFor(() => expect(lastParams()).toEqual({ page: 0, size: 20, review: false }));
+  expect(screen.getByLabelText('수강생 이름')).toHaveValue('');
+});
+
+test('강좌 비교 표에서 그 강좌 응답만 바로 볼 수 있다', async () => {
+  loggedIn();
+  fireEvent.click(await screen.findByRole('button', { name: '바이올린 응답만 보기' }));
+
+  await waitFor(() => expect(axios.get).toHaveBeenCalledWith('/api/class-survey/admin/responses',
+    { params: { page: 0, size: 20, review: false, course: 'violin' }, headers }));
+  expect(screen.getByLabelText('토요 강좌')).toHaveValue('violin');
 });
 
 test('관리자가 마감 시각을 정하고 지울 수 있다', async () => {

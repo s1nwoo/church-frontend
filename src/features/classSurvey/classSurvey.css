@@ -168,7 +168,7 @@
 .cs-stats { font-size: 17px; margin: 0 0 16px; }
 .cs-intent-counts { display: flex; flex-wrap: wrap; gap: 8px 20px; list-style: none; padding: 0; margin: 8px 0; }
 .cs-intent-counts strong { font-size: 20px; margin-left: 4px; }
-.cs-table-wrap { overflow-x: auto; }
+.cs-table-wrap { overflow-x: auto; position: relative; } /* 화면 낭독기용 글자(cs-sr-only)가 표 밖으로 새어 가로 스크롤을 만들지 않게 */
 .cs-table { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 560px; }
 .cs-table th, .cs-table td { border-bottom: 1px solid var(--cs-border); padding: 10px 8px; text-align: left; vertical-align: top; }
 .cs-table th { background: var(--cs-bg); white-space: nowrap; }
@@ -247,3 +247,84 @@
 .cs-review-list .cs-help { margin: 4px 0 0; }
 .cs-issue { display: inline-block; margin-left: 6px; font-size: 12px; }
 .cs-class-note { display: inline-block; color: #e60012; font-weight: 700; margin-left: 4px; }
+
+/* 관리자 대시보드: 숫자 타일 → 강좌 비교 → 할 일 → 강좌 카드 → 응답 목록 */
+.cs-admin-page { max-width: 1200px; }
+.cs-admin-head { flex-wrap: wrap; align-items: flex-end; margin-bottom: 8px; }
+.cs-admin-head h1 { margin-bottom: 4px; }
+.cs-admin-meta { margin: 0 0 8px 14px; color: var(--cs-muted); font-size: 15px; }
+.cs-head-actions { margin: 0 0 8px; }
+.cs-muted { color: var(--cs-muted); }
+.cs-admin .cs-button-small { white-space: nowrap; flex: none; }
+.cs-num { white-space: nowrap; }
+.cs-admin [tabindex='-1']:focus { outline: none; }
+.cs-admin [id^='cs-sec-'], .cs-admin [id^='cs-course-'] { scroll-margin-top: 72px; }
+
+/* 사이트 공통 body의 overflow(hidden/scroll) 때문에 sticky가 듣지 않아 관리자 화면에서만 푼다. 표는 각자 가로 스크롤을 가진다. */
+body:has(.cs-admin) { overflow: visible; }
+.cs-section-nav { position: sticky; top: 0; z-index: 5; background: var(--cs-bg); padding: 8px 0; margin: 0 0 12px; }
+.cs-section-nav ul { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.cs-section-nav a { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 14px;
+  border: 1px solid var(--cs-border); border-radius: 999px; background: var(--cs-surface); color: var(--cs-text);
+  font-size: 15px; font-weight: 700; text-decoration: none; }
+.cs-section-nav a:hover { border-color: var(--cs-accent); color: var(--cs-accent); }
+.cs-nav-count { min-width: 22px; padding: 0 6px; border-radius: 999px; background: var(--cs-warn-soft); color: var(--cs-warn);
+  font-size: 13px; text-align: center; }
+
+.cs-settings summary { cursor: pointer; font-weight: 700; font-size: 17px; min-height: 28px; }
+.cs-settings summary small { font-weight: 400; color: var(--cs-muted); font-size: 15px; margin-left: 8px; }
+.cs-settings .cs-card { border: 0; border-top: 1px solid var(--cs-border); border-radius: 0; padding: 16px 0 0; margin: 16px 0 0; }
+
+.cs-kpi-section { margin: 0 0 16px; }
+.cs-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; list-style: none; margin: 0; padding: 0; }
+.cs-kpi > a, .cs-kpi > div { display: flex; flex-direction: column; height: 100%; padding: 14px 16px;
+  background: var(--cs-surface); border: 1px solid var(--cs-border); border-left-width: 5px; border-radius: var(--cs-radius);
+  color: var(--cs-text); text-decoration: none; }
+.cs-kpi > a:hover { box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08); }
+.cs-kpi-label { font-size: 15px; color: var(--cs-muted); font-weight: 700; }
+.cs-kpi-value { font-size: 28px; line-height: 1.25; margin: 2px 0; }
+.cs-kpi-note { font-size: 14px; color: var(--cs-muted); }
+.cs-kpi-plain > a, .cs-kpi-plain > div { border-left-color: var(--cs-accent); }
+.cs-kpi-ok > a, .cs-kpi-ok > div { border-left-color: var(--cs-ok); }
+.cs-kpi-ok .cs-kpi-note { color: var(--cs-ok); }
+.cs-kpi-warn > a, .cs-kpi-warn > div { border-left-color: #d99a00; background: var(--cs-warn-soft); }
+.cs-kpi-warn .cs-kpi-value, .cs-kpi-warn .cs-kpi-note { color: var(--cs-warn); }
+.cs-kpi-muted > a, .cs-kpi-muted > div { border-left-color: var(--cs-muted); }
+.cs-kpi-status .cs-kpi-value { font-size: 22px; }
+
+.cs-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; margin: 0 0 8px; padding: 0; font-size: 14px; color: var(--cs-muted); }
+.cs-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.cs-swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; }
+.cs-seg-attend { background: var(--cs-ok); }
+.cs-seg-conditional { background: #d95a10; }
+.cs-seg-decline { background: #8a8a99; }
+.cs-overview th[scope='row'] { white-space: nowrap; background: none; }
+.cs-overview th[scope='row'] a { color: var(--cs-text); }
+.cs-stack-cell { min-width: 220px; width: 40%; }
+.cs-stack { display: flex; gap: 2px; height: 14px; border-radius: 999px; overflow: hidden; background: var(--cs-border); }
+.cs-stack span { flex-basis: 0; min-width: 4px; }
+.cs-stack-text { margin: 4px 0 0; font-size: 14px; color: var(--cs-muted); }
+.cs-stack-text strong { color: var(--cs-text); }
+
+.cs-todo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 0 16px; align-items: start; }
+.cs-all-clear { color: var(--cs-ok); background: var(--cs-ok-soft); border-color: var(--cs-ok); font-weight: 700; }
+
+.cs-demand-cell { white-space: nowrap; }
+.cs-meter { display: block; width: 96px; height: 8px; margin-top: 4px; border-radius: 999px; background: var(--cs-border); overflow: hidden; }
+.cs-meter span { display: block; height: 100%; background: var(--cs-accent); }
+.cs-meter .cs-meter-over { background: var(--cs-danger); }
+
+.cs-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 16px; margin: 4px 0 12px; padding: 12px;
+  background: var(--cs-bg); border-radius: 8px; }
+.cs-filters .cs-field { margin: 0; min-width: 180px; }
+.cs-search { display: flex; gap: 6px; }
+.cs-search input { min-width: 0; }
+.cs-check { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; font-weight: 700; cursor: pointer; }
+.cs-check input { width: 20px; height: 20px; accent-color: var(--cs-accent); }
+
+@media (max-width: 640px) {
+  .cs-kpis { grid-template-columns: 1fr 1fr; }
+  .cs-kpi-value { font-size: 24px; }
+  .cs-admin-meta { margin-left: 0; }
+  .cs-filters .cs-field { flex: 1 1 100%; }
+}

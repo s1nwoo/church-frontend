@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { birthText, classLabel } from './surveyForm';
 
 const formatDate = value => (value ? value.slice(0, 16).replace('T', ' ') : '');
+export const NO_FILTERS = { review: false, course: '', q: '' };
 
 // 응답 한 건의 수강 의향을 한 줄로: 반 이름 / 가능 요일 / 수강 불가.
 function answerText(config, item) {
@@ -17,15 +18,55 @@ function answerText(config, item) {
   return `${label}: ${days}`;
 }
 
-export default function ResponseTable({ data, config, onPage, onDelete, reviewOnly = false }) {
+// 강좌·확인 필요는 고르는 즉시, 이름은 '찾기'(또는 Enter)를 눌러야 서버에 다시 묻는다.
+function ResponseFilters({ courses, filters, onChange }) {
+  const [name, setName] = useState(filters.q);
+  useEffect(() => { setName(filters.q); }, [filters.q]);
+  const active = filters.review || filters.course || filters.q;
+  const submit = e => { e.preventDefault(); onChange({ q: name.trim() }); };
+  return (
+    <form className="cs-filters" role="search" aria-label="응답 찾기" onSubmit={submit}>
+      <div className="cs-field">
+        <label htmlFor="cs-filter-course">토요 강좌</label>
+        <select id="cs-filter-course" value={filters.course} onChange={e => onChange({ course: e.target.value })}>
+          <option value="">전체 강좌</option>
+          {courses.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
+      </div>
+      <div className="cs-field">
+        <label htmlFor="cs-filter-name">수강생 이름</label>
+        <div className="cs-search">
+          <input id="cs-filter-name" type="search" value={name} placeholder="이름 일부"
+            onChange={e => setName(e.target.value)} />
+          <button type="submit" className="cs-button-small">찾기</button>
+        </div>
+      </div>
+      <label className="cs-check">
+        <input type="checkbox" checked={filters.review} onChange={e => onChange({ review: e.target.checked })} />
+        확인이 필요한 응답만
+      </label>
+      {active && (
+        <button type="button" className="cs-button-small" onClick={() => onChange(NO_FILTERS)}>조건 지우기</button>
+      )}
+    </form>
+  );
+}
+
+function emptyText(filters) {
+  if (filters.course || filters.q) return '조건에 맞는 응답이 없습니다.';
+  return filters.review ? '확인이 필요한 응답이 없습니다.' : '응답이 없습니다.';
+}
+
+export default function ResponseTable({ data, config, filters = NO_FILTERS, onFilters, onPage, onDelete }) {
   if (!data) return null;
   const courseName = id => config?.courses.find(c => c.id === id)?.name || id;
   return (
-    <section className="cs-card" aria-labelledby="cs-responses-title">
+    <section id="cs-sec-responses" tabIndex={-1} className="cs-card" aria-labelledby="cs-responses-title">
       <h2 id="cs-responses-title">
-        {reviewOnly ? '확인이 필요한 응답' : '응답 목록'} <small>{data.totalElements}건</small>
+        {filters.review ? '확인이 필요한 응답' : '응답 목록'} <small>{data.totalElements}건</small>
       </h2>
-      {data.content.length === 0 ? <p>{reviewOnly ? '확인이 필요한 응답이 없습니다.' : '응답이 없습니다.'}</p> : (
+      {onFilters && <ResponseFilters courses={config?.courses || []} filters={filters} onChange={onFilters} />}
+      {data.content.length === 0 ? <p>{emptyText(filters)}</p> : (
         <div className="cs-table-wrap">
           <table className="cs-table">
             <thead>
