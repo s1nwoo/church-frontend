@@ -72,7 +72,7 @@ export const courseEligible = (config, course, birth, today = new Date()) =>
 
 export const weekdayLabel = (config, code) => config.weekdays.find(w => w.code === code)?.label || code;
 
-// "영어동요 A (금) 16:00~17:00 / 만 4~6세", 하한만 있으면 "/ 만 7세 이상" — 서버 CSV 표기와 같다. 나이 제한이 없으면 시간까지만.
+// "영어동요 A (금) 16:00~17:00 / 만 4~6세", 하한만 있으면 "/ 만 7세 이상" — 서버 엑셀 표기와 같다. 나이 제한이 없으면 시간까지만.
 export const classLabel = (config, option) => {
   const time = `${option.name} (${weekdayLabel(config, option.weekday)}) ${option.startTime}~${option.endTime}`;
   if (option.minAge != null && option.maxAge != null) return `${time} / 만 ${option.minAge}~${option.maxAge}세`;

@@ -33,7 +33,7 @@ export const updateSurveyClosesAt = closesAt =>
   axios.put(`${ADMIN_API}/closes-at`, { closesAt }, { headers: adminHeaders() }).then(res => res.data);
 export const deleteSurveyResponse = id =>
   axios.delete(`${ADMIN_API}/responses/${id}`, { headers: adminHeaders() });
-export const downloadSurveyCsv = () =>
+export const downloadSurveyExcel = () =>
   axios.get(`${ADMIN_API}/responses/export`, { responseType: 'blob', headers: adminHeaders() }).then(res => res.data);
 
 // 서버가 준 한국어 메시지를 우선 보여 주고, 없으면 기본 문구를 쓴다.

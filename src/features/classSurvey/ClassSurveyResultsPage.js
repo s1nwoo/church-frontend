@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  SURVEY_PATH, deleteSurveyResponse, downloadSurveyCsv, errorMessage, fetchSurveyConfig, fetchSurveyResponses,
+  SURVEY_PATH, deleteSurveyResponse, downloadSurveyExcel, errorMessage, fetchSurveyConfig, fetchSurveyResponses,
   fetchSurveySummary, isLoginExpired,
 } from './api';
 import { birthText, weekdayLabel } from './surveyForm';
@@ -110,14 +110,14 @@ export default function ClassSurveyResultsPage({ onLogout, onLoginExpired }) {
   };
   const download = async () => {
     try {
-      saveFile(await downloadSurveyCsv(), `평일강좌_수요조사_${today()}.csv`);
+      saveFile(await downloadSurveyExcel(), `평일강좌_수요조사_${today()}.xlsx`);
     } catch (err) {
-      fail(err, 'CSV를 내려받지 못했습니다. 다시 시도해 주세요.');
+      fail(err, '엑셀 파일을 내려받지 못했습니다. 다시 시도해 주세요.');
     }
   };
   const remove = async item => {
     const courseName = config?.courses.find(c => c.id === item.courseId)?.name || item.courseId;
-    const ok = window.confirm(`${item.childName} 수강생(${birthText(item.birthDate)})의 ${courseName} 응답을 삭제할까요?\n삭제하면 집계와 CSV에서 빠지고, 이 수강생이 ${courseName}에 다시 제출할 수 있게 됩니다.`);
+    const ok = window.confirm(`${item.childName} 수강생(${birthText(item.birthDate)})의 ${courseName} 응답을 삭제할까요?\n삭제하면 집계와 엑셀 파일에서 빠지고, 이 수강생이 ${courseName}에 다시 제출할 수 있게 됩니다.`);
     if (!ok) return;
     try {
       await deleteSurveyResponse(item.id);
@@ -142,7 +142,7 @@ export default function ClassSurveyResultsPage({ onLogout, onLoginExpired }) {
             )}
           </div>
           <div className="cs-actions cs-head-actions">
-            <button type="button" className="cs-button-small" onClick={download}>CSV 내려받기</button>
+            <button type="button" className="cs-button-small" onClick={download}>엑셀 다운로드</button>
             <button type="button" className="cs-button-small" onClick={reload}>새로 고침</button>
             <button type="button" className="cs-button-small" onClick={onLogout}>로그아웃</button>
           </div>
