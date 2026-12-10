@@ -17,11 +17,24 @@ const ageText = ({ minAge, maxAge }) => {
   return '제한 없음';
 };
 
+// 희망 인원 막대: 정원이 있으면 정원 대비, 없으면 이 강좌에서 가장 많은 반 대비 길이. 숫자는 옆에 글자로 적는다.
+function DemandMeter({ demand, scale }) {
+  const base = demand.capacity || scale;
+  const width = Math.min(100, Math.round((demand.applicants / base) * 100));
+  const over = demand.capacity && demand.applicants > demand.capacity;
+  return (
+    <span className="cs-meter" aria-hidden="true">
+      <span className={over ? 'cs-meter-over' : undefined} style={{ width: `${width}%` }} />
+    </span>
+  );
+}
+
 export default function CourseSummaryCard({ course, weekdayLabel }) {
   const titleId = `cs-summary-${course.courseId}`;
   const availability = course.availability.filter(day => day.count > 0);
+  const scale = Math.max(1, ...course.classes.map(demand => demand.applicants));
   return (
-    <section className="cs-card cs-summary" aria-labelledby={titleId}>
+    <section id={`cs-course-${course.courseId}`} tabIndex={-1} className="cs-card cs-summary" aria-labelledby={titleId}>
       <h2 id={titleId}>{course.name} <small>응답 {course.respondents}명</small></h2>
       <ul className="cs-intent-counts">
         <li>가배정 시간에 수강 <strong>{course.attend}</strong></li>
@@ -42,7 +55,10 @@ export default function CourseSummaryCard({ course, weekdayLabel }) {
                 <td>({weekdayLabel(demand.weekday)}) {demand.startTime}~{demand.endTime}</td>
                 <td>{ageText(demand)}</td>
                 <td>{demand.room}</td>
-                <td>{demand.applicants}{demand.capacity ? ` / 정원 ${demand.capacity}` : ''}</td>
+                <td className="cs-demand-cell">
+                  <span>{demand.applicants}{demand.capacity ? ` / 정원 ${demand.capacity}` : ''}</span>
+                  <DemandMeter demand={demand} scale={scale} />
+                </td>
                 <td><DemandBadge demand={demand} /></td>
               </tr>
             ))}

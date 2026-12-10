@@ -21,8 +21,13 @@ export const loginSurveyAdmin = password =>
 export const fetchSurveySummary = () =>
   axios.get(`${ADMIN_API}/summary`, { headers: adminHeaders() }).then(res => res.data);
 // review: true면 정리가 필요한 응답만.
-export const fetchSurveyResponses = (page = 0, review = false, size = 20) =>
-  axios.get(`${ADMIN_API}/responses`, { params: { page, size, review }, headers: adminHeaders() }).then(res => res.data);
+// filters: { review, course, q }. 비어 있는 강좌·이름 조건은 보내지 않는다.
+export const fetchSurveyResponses = (page = 0, { review = false, course = '', q = '' } = {}, size = 20) => {
+  const params = { page, size, review };
+  if (course) params.course = course;
+  if (q.trim()) params.q = q.trim();
+  return axios.get(`${ADMIN_API}/responses`, { params, headers: adminHeaders() }).then(res => res.data);
+};
 // closesAt: 'YYYY-MM-DDTHH:mm'(한국 시각) 또는 null(마감 해제).
 export const updateSurveyClosesAt = closesAt =>
   axios.put(`${ADMIN_API}/closes-at`, { closesAt }, { headers: adminHeaders() }).then(res => res.data);

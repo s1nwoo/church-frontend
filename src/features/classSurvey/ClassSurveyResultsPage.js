@@ -4,14 +4,18 @@ import {
   fetchSurveySummary, isLoginExpired,
 } from './api';
 import { birthText, weekdayLabel } from './surveyForm';
+import CourseOverview from './CourseOverview';
 import CourseSummaryCard from './CourseSummaryCard';
-import DeadlineCard from './DeadlineCard';
+import DashboardKpis from './DashboardKpis';
 import ReviewCard from './ReviewCard';
-import ResponseTable from './ResponseTable';
+import ResponseTable, { NO_FILTERS } from './ResponseTable';
+import SectionNav, { scrollToSection } from './SectionNav';
+import SurveySettings from './SurveySettings';
 import './classSurvey.css';
 
 const pad = n => String(n).padStart(2, '0');
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const clock = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 const formatDateTime = value => (value ? value.slice(0, 16).replace('T', ' ') : '없음');
 
 function saveFile(blob, filename) {
@@ -43,13 +47,33 @@ function ConflictList({ conflicts }) {
   );
 }
 
-// 설문 전용 관리자: 집계·응답 목록·CSV. 로그인은 ClassSurveyAdminPage가 맡는다.
+// 정리할 응답·시간 겹침을 나란히 둔다. 둘 다 없으면 없다는 사실을 한 줄로 알려 준다.
+function TodoArea({ summary, reviewOnly, onToggleReview }) {
+  const reviews = summary.reviews || [];
+  const conflicts = summary.conflicts || [];
+  const nothing = reviews.length === 0 && conflicts.length === 0 && !reviewOnly;
+  return (
+    <div id="cs-sec-review" tabIndex={-1} className="cs-todo">
+      {nothing ? (
+        <p className="cs-card cs-all-clear">확인이 필요한 응답과 시간이 겹치는 수강생이 없습니다.</p>
+      ) : (
+        <>
+          <ReviewCard reviews={reviews} reviewOnly={reviewOnly} onToggle={onToggleReview} />
+          <ConflictList conflicts={conflicts} />
+        </>
+      )}
+    </div>
+  );
+}
+
+// 설문 전용 관리자 대시보드: 숫자 요약 → 강좌 비교 → 할 일 → 강좌별 자세히 → 응답 목록. 로그인은 ClassSurveyAdminPage가 맡는다.
 export default function ClassSurveyResultsPage({ onLogout, onLoginExpired }) {
   const [summary, setSummary] = useState(null);
   const [config, setConfig] = useState(null);
   const [responses, setResponses] = useState(null);
   const [page, setPage] = useState(0);
-  const [reviewOnly, setReviewOnly] = useState(false);
+  const [filters, setFilters] = useState(NO_FILTERS);
+  const [loadedAt, setLoadedAt] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const link = `${window.location.origin}${SURVEY_PATH}`;
@@ -62,12 +86,19 @@ export default function ClassSurveyResultsPage({ onLogout, onLoginExpired }) {
 
   const reload = useCallback(() => {
     setError('');
-    return Promise.all([fetchSurveySummary(), fetchSurveyConfig(), fetchSurveyResponses(page, reviewOnly)])
-      .then(([s, c, r]) => { setSummary(s); setConfig(c); setResponses(r); })
+    return Promise.all([fetchSurveySummary(), fetchSurveyConfig(), fetchSurveyResponses(page, filters)])
+      .then(([s, c, r]) => { setSummary(s); setConfig(c); setResponses(r); setLoadedAt(clock()); })
       .catch(err => fail(err, '결과를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'));
-  }, [page, reviewOnly, fail]);
-  const toggleReview = () => { setReviewOnly(v => !v); setPage(0); };
+  }, [page, filters, fail]);
   useEffect(() => { reload(); }, [reload]);
+
+  const changeFilters = next => { setFilters(current => ({ ...current, ...next })); setPage(0); };
+  const toggleReview = () => {
+    const turningOn = !filters.review;
+    changeFilters({ review: turningOn });
+    if (turningOn) scrollToSection('cs-sec-responses');
+  };
+  const showCourse = courseId => { changeFilters({ course: courseId }); scrollToSection('cs-sec-responses'); };
 
   const copyLink = async () => {
     try {
@@ -97,48 +128,46 @@ export default function ClassSurveyResultsPage({ onLogout, onLoginExpired }) {
     }
   };
 
+  const reviewCount = (summary?.reviews || []).reduce((sum, r) => sum + r.count, 0);
   return (
     <main className="cs-root cs-admin">
       <div className="cs-admin-page">
-        <div className="cs-admin-head">
-          <h1>평일 강좌 수요조사 결과</h1>
-          <button type="button" className="cs-button-small" onClick={onLogout}>로그아웃</button>
-        </div>
-        {error && <p className="cs-error-summary" role="alert">{error}</p>}
-        {notice && <p className="cs-notice" role="status">{notice}</p>}
-        <section className="cs-card cs-toolbar">
-          <div className="cs-field">
-            <label htmlFor="cs-link">설문 주소 (보호자께 보낼 링크)</label>
-            <input id="cs-link" readOnly value={link} onFocus={e => e.target.select()} />
+        <header className="cs-admin-head">
+          <div>
+            <h1>평일 강좌 수요조사 결과</h1>
+            {summary && (
+              <p className="cs-admin-meta">
+                마지막 응답 {formatDateTime(summary.lastSubmittedAt)}{loadedAt && ` · ${loadedAt}에 불러옴`}
+              </p>
+            )}
           </div>
-          <div className="cs-actions">
-            <button type="button" className="cs-button-small" onClick={copyLink}>주소 복사</button>
-            <a className="cs-button-small" href={SURVEY_PATH} target="_blank" rel="noreferrer">설문 열기</a>
+          <div className="cs-actions cs-head-actions">
             <button type="button" className="cs-button-small" onClick={download}>CSV 내려받기</button>
             <button type="button" className="cs-button-small" onClick={reload}>새로 고침</button>
+            <button type="button" className="cs-button-small" onClick={onLogout}>로그아웃</button>
           </div>
-        </section>
+        </header>
+        {error && <p className="cs-error-summary" role="alert">{error}</p>}
+        {notice && <p className="cs-notice" role="status">{notice}</p>}
+        {summary && <SectionNav reviewCount={reviewCount} />}
+        <SurveySettings summary={summary} link={link} onCopy={copyLink} onFail={fail}
+          onChanged={message => { setNotice(message); reload(); }} />
         {!summary && !error && <p role="status">결과를 불러오고 있습니다.</p>}
         {summary && (
           <>
-            <p className="cs-stats">
-              총 응답 <strong>{summary.totalResponses}건</strong>
-              {summary.totalStudents != null && <> · 수강생 <strong>{summary.totalStudents}명</strong></>}
-              {' · '}마지막 응답 {formatDateTime(summary.lastSubmittedAt)}
-              {' · '}{summary.open ? '응답 받는 중' : '마감됨'}
-            </p>
-            <DeadlineCard closesAt={summary.closesAt} open={summary.open} onFail={fail}
-              onChanged={message => { setNotice(message); reload(); }} />
+            <DashboardKpis summary={summary} />
             {summary.totalResponses === 0 && (
               <p className="cs-card">아직 응답이 없습니다. 위 설문 주소를 보호자께 보내 주세요.</p>
             )}
-            <ReviewCard reviews={summary.reviews || []} reviewOnly={reviewOnly} onToggle={toggleReview} />
-            <ConflictList conflicts={summary.conflicts || []} />
+            <CourseOverview courses={summary.courses} onShowResponses={showCourse} />
+            <TodoArea summary={summary} reviewOnly={filters.review} onToggleReview={toggleReview} />
+            {/* 반별 표는 열이 많아 2열로 놓으면 글자가 줄바꿈되므로 강좌 카드는 한 줄에 하나씩 둔다. */}
             {summary.courses.map(course => (
               <CourseSummaryCard key={course.courseId} course={course}
                 weekdayLabel={code => (config ? weekdayLabel(config, code) : code)} />
             ))}
-            <ResponseTable data={responses} config={config} onPage={setPage} onDelete={remove} reviewOnly={reviewOnly} />
+            <ResponseTable data={responses} config={config} filters={filters} onFilters={changeFilters}
+              onPage={setPage} onDelete={remove} />
           </>
         )}
       </div>
