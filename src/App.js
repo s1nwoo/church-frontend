@@ -30,6 +30,7 @@ import PostDetailPage from './pages/PostDetailPage'
 import MemberManagePage from './pages/admin/MemberManagePage'
 import ProfilePage from './pages/ProfilePage'; // ✅ 내 정보 페이지
 import CardSliderManagePage from './pages/admin/CardSliderManagePage';
+import IntroImageManagePage from './features/introImage/IntroImageManagePage';
 import BiblePptPage from './pages/admin/BiblePptPage';
 import YutPage from './pages/admin/YutPage';
 import YutDisplayPage from './pages/admin/YutDisplayPage';
@@ -102,6 +103,7 @@ function SiteLayout() {
               <Route path="posts" element={<div className="page-container"><PostManagePage /></div>} />
               <Route path="members" element={<div className="page-container"><MemberManagePage /></div>} />
               <Route path="card-slider" element={<CardSliderManagePage />} />
+              <Route path="intro-image" element={<IntroImageManagePage />} />
               <Route path="bible-ppt" element={<BiblePptPage />} />
               <Route path="yut" element={<YutPage />} />
               <Route path="yut/display" element={<YutDisplayPage />} />

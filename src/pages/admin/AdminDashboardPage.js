@@ -2,7 +2,8 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import './AdminDashboardPage.css';
-import { FaUsers, FaChalkboardTeacher, FaNewspaper, FaImages, FaBible, FaTv } from 'react-icons/fa';
+import { FaUsers, FaChalkboardTeacher, FaNewspaper, FaImages, FaBible, FaTv, FaRegImage } from 'react-icons/fa';
+import { INTRO_IMAGE_ADMIN_PATH } from '../../features/introImage/api';
 
 const AdminDashboardPage = () => {
   const navigate = useNavigate();
@@ -49,6 +50,12 @@ const AdminDashboardPage = () => {
       description: '메인 페이지 카드 슬라이더 이미지와 링크를 관리합니다.',
       icon: <FaImages size={32} />,
       path: '/admin/card-slider',
+    },
+    {
+      title: '인트로 사진 관리',
+      description: '메인 화면 맨 위 사진을 바꿉니다. 저장 전에 미리보기로 확인하고, 예전 사진으로 되돌릴 수 있습니다.',
+      icon: <FaRegImage size={32} />,
+      path: INTRO_IMAGE_ADMIN_PATH,
     },
   ];
 
