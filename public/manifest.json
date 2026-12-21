@@ -1,6 +1,9 @@
 {
+  "id": "/",
   "short_name": "방화침례교회",
   "name": "방화침례교회",
+  "description": "서울 강서구 방화동 방화침례교회 — 예배 영상과 교회 소식",
+  "lang": "ko",
   "icons": [
     {
       "src": "favicon.ico",
@@ -10,15 +13,18 @@
     {
       "src": "logo192.png",
       "type": "image/png",
-      "sizes": "192x192"
+      "sizes": "192x192",
+      "purpose": "any"
     },
     {
       "src": "logo512.png",
       "type": "image/png",
-      "sizes": "512x512"
+      "sizes": "512x512",
+      "purpose": "any"
     }
   ],
-  "start_url": ".",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "theme_color": "#7D4CFC",
   "background_color": "#ffffff"

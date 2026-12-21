@@ -61,7 +61,7 @@ jobs:
         run: >
           aws cloudfront create-invalidation
           --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}
-          --paths "/" "/index.html" "/asset-manifest.json" "/manifest.json" "/static/*" "/survey/weekday-class"
+          --paths "/" "/index.html" "/asset-manifest.json" "/manifest.json" "/sw.js" "/offline.html" "/static/*" "/survey/weekday-class"
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}

@@ -5,6 +5,7 @@ import axios from 'axios';
 import './Header.css';
 import SessionCountdown from './SessionCountdown';
 import { tokenExpiresAt } from '../utils/authSession';
+import InstallAppButton from '../features/pwaInstall/InstallAppButton';
 
 // AuthContext 불러오기
 import { AuthContext } from '../context/AuthContext';
@@ -78,6 +79,7 @@ const Header = () => {
       {/* ─── 상단 바 (항상 표시) ─── */}
       <div className="top-bar">
         <div className="top-bar-inner page-container">
+          <InstallAppButton />
           <div className="auth-links">
             {!user ? (
               <>
