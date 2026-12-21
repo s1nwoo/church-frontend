@@ -26,8 +26,14 @@
 .top-bar-inner {
   width: 100%;
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   align-items: center;
+  gap: 8px 16px;
+}
+/* 로그아웃 상태에서는 비어 있으므로 간격만 차지하지 않게 숨긴다. */
+.auth-links:empty {
+  display: none;
 }
 .yt-link {
   margin-right: auto;
