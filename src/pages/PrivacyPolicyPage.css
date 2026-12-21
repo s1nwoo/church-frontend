@@ -1,0 +1,48 @@
+/* src/pages/PrivacyPolicyPage.css (ppp- : privacy policy page) */
+.ppp-page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 64px 0 96px;
+  color: #333;
+}
+
+.ppp-title {
+  margin: 0 0 20px;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.ppp-notice {
+  margin: 0 0 28px;
+  padding: 20px 24px;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #59616d;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.ppp-home-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #7D4CFC;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ppp-home-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 768px) {
+  .ppp-page {
+    padding: 40px 0 64px;
+  }
+
+  .ppp-title {
+    font-size: 24px;
+  }
+}

@@ -1,77 +1,93 @@
 // src/components/Footer.js
-import React, { useEffect, useState } from 'react';
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { FaYoutube } from 'react-icons/fa';
+import { MdArrowForward, MdOutlinePlace } from 'react-icons/md';
 import './Footer.css';
+import { useVisitorCount } from './useVisitorCount';
+import {
+  CHURCH_ADDRESS,
+  CHURCH_ADDRESS_DETAIL,
+  CHURCH_MAP_URL,
+  CHURCH_NAME,
+  CHURCH_YOUTUBE_URL,
+} from '../utils/churchInfo';
+
+const formatCount = (count) => (typeof count === 'number' ? count.toLocaleString() : '-');
+
+function FooterBrand() {
+  return (
+    <div className="footer-brand">
+      <p className="footer-slogan">하나님이 찾으시는 교회</p>
+      <Link to="/" className="footer-logo" aria-label={`${CHURCH_NAME} 홈`}>
+        <img src={`${process.env.PUBLIC_URL}/logo192.png`} alt="" className="footer-logo-symbol" />
+        <span className="footer-logo-name">{CHURCH_NAME}</span>
+      </Link>
+      <p className="footer-denomination">기독교한국침례회 · Banghwa Baptist Church</p>
+    </div>
+  );
+}
+
+function FooterAddress() {
+  return (
+    <address className="footer-address">
+      <span className="footer-label">주소</span>
+      <a
+        className="footer-address-line"
+        href={CHURCH_MAP_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${CHURCH_ADDRESS}, 카카오맵에서 보기 (새 창)`}
+      >
+        <MdOutlinePlace className="footer-address-icon" aria-hidden="true" />
+        {CHURCH_ADDRESS}
+      </a>
+      <span className="footer-address-detail">{CHURCH_ADDRESS_DETAIL}</span>
+      <Link to="/location" className="footer-more">
+        오시는 길 <MdArrowForward aria-hidden="true" />
+      </Link>
+    </address>
+  );
+}
+
+function FooterSide() {
+  return (
+    <div className="footer-side">
+      <nav className="footer-policy" aria-label="운영 정책">
+        <Link to="/privacy">개인정보처리방침</Link>
+      </nav>
+      <a
+        className="footer-youtube"
+        href={CHURCH_YOUTUBE_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${CHURCH_NAME} 유튜브 채널 (새 창)`}
+      >
+        <FaYoutube aria-hidden="true" />
+      </a>
+    </div>
+  );
+}
 
 const Footer = () => {
-  // 오늘 방문자 수
-  const [todayCount, setTodayCount] = useState(null);
-  // 전체 누적 방문자 수
-  const [totalCount, setTotalCount] = useState(null);
-
-  useEffect(() => {
-    const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:8080';
-
-    // 오늘 날짜 KST 기준 (한국 자정에 초기화)
-    const today = new Date().toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul' }).replace(/\. /g, '-').replace('.', '');
-    // localStorage에 저장된 마지막 방문 날짜
-    const lastVisitDate = localStorage.getItem('visitor_date');
-
-    if (lastVisitDate !== today) {
-      // 오늘 아직 방문 안 한 경우 → 카운트 증가 API 호출
-      fetch(`${API_BASE}/api/visitor/count`, { method: 'POST' })
-        .then(res => { if (!res.ok) throw new Error(res.status); return res.json(); })
-        .then(data => {
-          setTodayCount(data.today);
-          setTotalCount(data.total);
-          // 오늘 날짜 저장 (자정이 지나면 다시 카운트됨)
-          localStorage.setItem('visitor_date', today);
-        })
-        .catch(() => {
-          // API 실패 시 조회만 시도
-          fetchCountOnly(API_BASE);
-        });
-    } else {
-      // 오늘 이미 방문한 경우 → 증가 없이 현재 수치만 조회
-      fetchCountOnly(API_BASE);
-    }
-  }, []);
-
-  // 카운트 증가 없이 현재 수치만 조회
-  const fetchCountOnly = (API_BASE) => {
-    fetch(`${API_BASE}/api/visitor/count`)
-      .then(res => { if (!res.ok) throw new Error(res.status); return res.json(); })
-      .then(data => {
-        setTodayCount(data.today);
-        setTotalCount(data.total);
-      })
-      .catch(() => {});
-  };
+  const { today, total } = useVisitorCount();
 
   return (
     <footer className="footer">
       <div className="page-container">
-        <div className="footer-top">
-          <span>©Banghwa Baptist Church. All Rights Reserved.</span>
-          <div className="footer-links">
-            <a href="#약관">이용약관</a>
-            <a href="#개인정보">개인정보처리방침</a>
-            <a href="#안내">이용안내</a>
-          </div>
+        <div className="footer-main">
+          <FooterBrand />
+          <FooterAddress />
+          <FooterSide />
         </div>
 
-        {/* 방문자 카운터 */}
-        <div className="footer-visitor">
-          <span className="visitor-item">
-            오늘 방문자
-            <strong>{typeof todayCount === 'number' ? todayCount.toLocaleString() : '-'}</strong>
-            명
-          </span>
-          <span className="visitor-divider">|</span>
-          <span className="visitor-item">
-            전체 방문자
-            <strong>{typeof totalCount === 'number' ? totalCount.toLocaleString() : '-'}</strong>
-            명
-          </span>
+        <div className="footer-bottom">
+          <small className="footer-copyright">© Banghwa Baptist Church. All Rights Reserved.</small>
+          <p className="footer-visitor">
+            오늘 <strong>{formatCount(today)}</strong>
+            <span className="visitor-divider" aria-hidden="true">·</span>
+            전체 <strong>{formatCount(total)}</strong>
+          </p>
         </div>
       </div>
     </footer>
