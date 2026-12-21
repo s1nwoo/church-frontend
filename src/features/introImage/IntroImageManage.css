@@ -1,0 +1,278 @@
+/* 인트로 사진 관리 (iim- : intro image manage) */
+.iim-page {
+  padding-top: 24px;
+  padding-bottom: 80px;
+  color: #333;
+  font-size: 16px;
+}
+
+.iim-title {
+  margin: 20px 0 8px;
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.iim-lead {
+  margin: 0 0 28px;
+  color: #59616d;
+  line-height: 1.7;
+}
+
+.iim-panel {
+  margin-bottom: 28px;
+  padding: 24px;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.06);
+}
+
+.iim-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.iim-panel-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.iim-panel-status {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f1ecff;
+  color: #5b34d6;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.iim-panel-size {
+  margin: 6px 0 16px;
+  color: #777;
+  font-size: 14px;
+}
+
+/* 미리보기 */
+.iim-preview {
+  padding: 16px;
+  border-radius: 12px;
+  background: #f6f7f9;
+}
+
+.iim-preview-desktop {
+  display: grid;
+  gap: 16px;
+}
+
+.iim-frame {
+  margin: 0;
+}
+
+.iim-frame figcaption {
+  margin-top: 6px;
+  color: #777;
+  font-size: 13px;
+}
+
+.iim-desktop-screen {
+  width: 100%;
+  overflow: hidden;
+  border: 3px solid #222;
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+.iim-desktop-screen img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.iim-phone {
+  width: 240px;
+  max-width: 100%;
+  overflow: hidden;
+  border: 6px solid #222;
+  border-radius: 24px;
+  background: #ffffff;
+}
+
+.iim-phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.iim-phone-cards {
+  padding: 28px 0;
+  background: #eceef2;
+  color: #999;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* 버튼·안내 */
+.iim-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.iim-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.iim-file-input:focus-visible + .iim-button,
+.iim-button:focus-visible {
+  outline: 2px solid #315f89;
+  outline-offset: 3px;
+}
+
+.iim-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid #7D4CFC;
+  border-radius: 999px;
+  background: #7D4CFC;
+  color: #ffffff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.iim-button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.iim-button-outline {
+  background: #ffffff;
+  color: #7D4CFC;
+}
+
+.iim-button-text {
+  border-color: transparent;
+  background: transparent;
+  color: #4a5059;
+}
+
+.iim-file-name {
+  margin: 8px 0 0;
+  color: #59616d;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.iim-error,
+.iim-notice,
+.iim-loading {
+  margin: 12px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.iim-error {
+  color: #ad3434;
+}
+
+.iim-notice {
+  color: #1f7a4a;
+}
+
+/* 올린 사진 목록 */
+.iim-history {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #eceef2;
+}
+
+.iim-history-title {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.iim-history-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.iim-history-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid #e4e6ea;
+  border-radius: 10px;
+}
+
+.iim-history-item.is-current {
+  border-color: #7D4CFC;
+  box-shadow: 0 0 0 1px #7D4CFC;
+}
+
+.iim-history-item img {
+  width: 100%;
+  height: 90px;
+  border-radius: 6px;
+  background: #f6f7f9;
+  object-fit: contain;
+}
+
+.iim-history-date {
+  color: #59616d;
+  font-size: 13px;
+}
+
+.iim-history-badge {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #7D4CFC;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.iim-history-item button {
+  min-height: 44px;
+  border: 1px solid #ddd;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #4a5059;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.iim-history-item button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+@media (max-width: 768px) {
+  .iim-panel {
+    padding: 18px 16px;
+  }
+
+  .iim-title {
+    font-size: 22px;
+  }
+}
