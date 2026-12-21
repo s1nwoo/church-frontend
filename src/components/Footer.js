@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { FaYoutube } from 'react-icons/fa';
 import { MdArrowForward, MdOutlinePlace } from 'react-icons/md';
 import './Footer.css';
+import footerLogo from './images/footer-logo.png';
 import { useVisitorCount } from './useVisitorCount';
 import {
   CHURCH_ADDRESS,
@@ -15,16 +16,14 @@ import {
 
 const formatCount = (count) => (typeof count === 'number' ? count.toLocaleString() : '-');
 
+// 로고 이미지에 글자가 들어 있으므로 alt에 같은 내용을 적어 화면 낭독기에도 전한다.
+const FOOTER_LOGO_ALT = `하나님이 찾으시는 교회, ${CHURCH_NAME}, 기독교한국침례회 Banghwa Baptist Church`;
+
 function FooterBrand() {
   return (
-    <div className="footer-brand">
-      <p className="footer-slogan">하나님이 찾으시는 교회</p>
-      <Link to="/" className="footer-logo" aria-label={`${CHURCH_NAME} 홈`}>
-        <img src={`${process.env.PUBLIC_URL}/logo192.png`} alt="" className="footer-logo-symbol" />
-        <span className="footer-logo-name">{CHURCH_NAME}</span>
-      </Link>
-      <p className="footer-denomination">기독교한국침례회 · Banghwa Baptist Church</p>
-    </div>
+    <Link to="/" className="footer-brand" title={`${CHURCH_NAME} 홈으로`}>
+      <img src={footerLogo} alt={FOOTER_LOGO_ALT} className="footer-logo" width="810" height="240" />
+    </Link>
   );
 }
 

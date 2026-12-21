@@ -18,42 +18,16 @@
 }
 
 .footer-brand {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  display: block;
+  width: 360px;
+  max-width: 100%;
 }
 
-.footer-slogan {
-  margin: 0;
-  color: #7D4CFC;
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-}
-
+/* 원본 810×240(약 2.25배)을 폭 360px로 줄여 보여 준다. 더 작으면 보조 문구가 읽기 어렵다. */
 .footer-logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: #222;
-  text-decoration: none;
-}
-
-.footer-logo-symbol {
-  width: 48px;
-  height: 48px;
-}
-
-.footer-logo-name {
-  font-size: 26px;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-}
-
-.footer-denomination {
-  margin: 0;
-  color: #777;
-  font-size: 13px;
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .footer-address {
@@ -194,7 +168,7 @@
 /* 태블릿: 로고 줄 아래에 주소와 링크를 나란히 */
 @media (max-width: 1024px) {
   .footer-main {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
   .footer-brand {
@@ -209,7 +183,7 @@
   }
 
   .footer-main {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 28px;
   }
 

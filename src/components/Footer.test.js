@@ -17,7 +17,7 @@ test('로고·주소·오시는 길·개인정보처리방침·유튜브를 보�
   mockVisitorApi();
   renderFooter();
 
-  expect(screen.getByText('하나님이 찾으시는 교회')).toBeInTheDocument();
+  expect(screen.getByRole('img', { name: /하나님이 찾으시는 교회, 방화침례교회/ }).closest('a')).toHaveAttribute('href', '/');
   expect(screen.getByRole('link', { name: /카카오맵에서 보기/ }))
     .toHaveAttribute('href', expect.stringMatching(/^https:\/\/map\.kakao\.com\/link\/map\//));
   expect(screen.getByRole('link', { name: '오시는 길' })).toHaveAttribute('href', '/location');
