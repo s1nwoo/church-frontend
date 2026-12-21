@@ -1,60 +1,162 @@
 /* src/components/Footer.css */
 .footer {
-  background-color: #f6f7f9;
-  padding: 58px 0;
   width: 100%;
-  font-size: 14px;
+  padding: 44px 0 24px;
+  background-color: #f6f7f9;
+  border-top: 1px solid #e4e6ea;
   color: #555;
-  border-top: 1px solid #ddd;
+  font-family: 'A2z', 'Pretendard', sans-serif;
+  font-size: 14px;
 }
 
-.footer .page-container {
+/* 왼쪽 로고 · 가운데 주소 · 오른쪽 정책, 맨 오른쪽 유튜브 */
+.footer-main {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 32px 56px;
+}
+
+.footer-brand {
+  display: block;
+  width: 280px;
+  max-width: 100%;
+}
+
+/* 원본 810×240(약 2.9배)을 폭 280px로 줄여 보여 준다. 더 줄이면 보조 문구가 읽기 어렵다. */
+.footer-logo {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.footer-address {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  align-items: flex-start;
+  gap: 4px;
+  font-style: normal;
 }
 
-.footer-top {
-  display: flex;
-  justify-content: space-between;
+.footer-label {
+  color: #888;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.footer-address-line {
+  display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
-}
-
-.footer-links {
-  display: flex;
-  gap: 16px;
-}
-
-.footer-links a {
-  color: #555;
+  gap: 6px;
+  color: #222;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
   text-decoration: none;
 }
 
-.footer-links a:hover {
+.footer-address-line:hover {
+  color: #7D4CFC;
+}
+
+.footer-address-icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  color: #7D4CFC;
+}
+
+.footer-address-detail {
+  color: #777;
+  font-size: 13px;
+}
+
+.footer-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  color: #7D4CFC;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.footer-more:hover {
   text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* 참고 사이트처럼 정책 링크 오른쪽에 유튜브를 둔다. */
+.footer-side {
+  display: flex;
+  align-items: center;
+  gap: 48px;
+}
+
+.footer-policy a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #333;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.footer-policy a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footer-youtube {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #ff0000;
+  font-size: 22px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s ease;
+}
+
+.footer-youtube:hover {
+  transform: translateY(-2px);
+}
+
+.footer a:focus-visible {
+  outline: 2px solid #315f89;
+  outline-offset: 3px;
 }
 
 .footer-bottom {
-  text-align: right;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 24px;
+  margin-top: 32px;
+  padding-top: 18px;
+  border-top: 1px solid #e4e6ea;
+  color: #888;
+  font-size: 12px;
 }
 
-/* 방문자 카운터 */
+.footer-copyright {
+  font-size: inherit;
+}
+
 .footer-visitor {
   display: flex;
   align-items: center;
-  gap: 12px;
-  font-size: 13px;
-  color: #888;
-}
-
-.visitor-item {
-  display: flex;
-  align-items: center;
   gap: 6px;
+  margin: 0;
 }
 
-.visitor-item strong {
+.footer-visitor strong {
   color: #7D4CFC;
   font-weight: 600;
 }
@@ -63,12 +165,39 @@
   color: #ccc;
 }
 
-.global-btn {
-  background-color: #7D4CFC;
-  color: white;
-  border: none;
-  padding: 8px 16px;
-  border-radius: 20px;
-  font-size: 13px;
-  cursor: pointer;
+/* 태블릿: 로고 줄 아래에 주소와 링크를 나란히 */
+@media (max-width: 1024px) {
+  .footer-main {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+}
+
+/* 휴대폰: 위아래로 쌓고 왼쪽 정렬 */
+@media (max-width: 768px) {
+  .footer {
+    padding: 40px 0 24px;
+  }
+
+  .footer-main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .footer-address-line {
+    font-size: 16px;
+  }
+
+  .footer-side {
+    justify-content: space-between;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-top: 28px;
+  }
 }

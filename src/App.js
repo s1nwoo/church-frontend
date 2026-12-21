@@ -29,6 +29,7 @@ import PostsPage from './pages/PostsPage';
 import PostDetailPage from './pages/PostDetailPage'
 import MemberManagePage from './pages/admin/MemberManagePage'
 import ProfilePage from './pages/ProfilePage'; // ✅ 내 정보 페이지
+import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 import CardSliderManagePage from './pages/admin/CardSliderManagePage';
 import BiblePptPage from './pages/admin/BiblePptPage';
 import YutPage from './pages/admin/YutPage';
@@ -91,6 +92,7 @@ function SiteLayout() {
             <Route path="/signup/extra" element={<div className="page-container"><SignupExtraInfoPage /></div>} />
             <Route path="/profile" element={<div className="page-container"><ProfilePage /></div>} /> {/* ✅ 내 정보 */}
             <Route path="/location" element={<div className="page-container"><LocationPage /></div>} />
+            <Route path="/privacy" element={<div className="page-container"><PrivacyPolicyPage /></div>} />
             <Route path="/bible-practice" element={<div className="page-container"><BibleTypingPage /></div>} />
             <Route path="/logo-gallery" element={<div className="page-container"><LogoGalleryPage /></div>} />
             <Route path="/sermons/:id" element={<div className="page-container"><SermonDetailPage /></div>} />
