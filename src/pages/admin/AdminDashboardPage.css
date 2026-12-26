@@ -1,56 +1,59 @@
-/* src/pages/admin/AdminDashboardPage.css */
-.admin-dashboard-container {
-  max-width: 1200px;
-  margin: auto;
-  padding: 2rem;
+.adm-menu {
+  margin: 0 auto;
+  width: min(1100px, 92%);
+  padding: 32px 0 56px;
+  font: var(--adm-body)/1.5 A2z, sans-serif;
+  letter-spacing: -.035em;
+  color: var(--adm-ink);
+  word-break: keep-all;
 }
-
-.admin-title {
-  font-size: 24px;
-  font-weight: bold;
-  margin-bottom: 24px;
-  border-left: 4px solid #ff4081;
-  padding-left: 10px;
-}
-
-.admin-card-grid {
+.adm-menu h1 { margin: 0; font-size: var(--adm-heading); }
+.adm-menu h2 { margin: 26px 0 10px; font-size: var(--adm-body); color: var(--adm-muted); }
+.adm-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--adm-gap); }
+.adm-tool {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 20px;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--adm-gap);
+  background: var(--adm-paper);
+  color: inherit;
+  border: 1px solid var(--adm-line);
+  border-radius: var(--adm-radius);
+  padding: var(--adm-pad);
+  text-decoration: none;
 }
-
-.admin-card {
-  background-color: #4a6572;
-  color: white;
-  padding: 24px;
-  border-radius: 10px;
-  transition: all 0.3s ease;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
+.adm-symbol {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  background: var(--adm-lilac);
+  color: var(--adm-purple);
+  border-radius: 13px;
+  font-size: var(--adm-pad);
 }
-
-.admin-card:hover {
-  background-color: #344955;
+.adm-tool strong { display: block; font-size: var(--adm-title); }
+.adm-detail { display: block; margin-top: 3px; color: var(--adm-muted); }
+.adm-arrow { font-size: var(--adm-title); }
+.adm-worship .adm-tool {
+  background: var(--adm-indigo);
+  color: var(--adm-paper);
+  border-color: transparent;
+  padding-block: 26px;
 }
-
-.card-title {
-  font-size: 18px;
-  font-weight: bold;
+.adm-worship .adm-tool:last-child { background: var(--adm-navy); }
+.adm-worship .adm-symbol { background: rgb(255 255 255 / 15%); color: inherit; }
+.adm-worship .adm-detail { color: var(--adm-light); }
+.adm-people .adm-symbol { background: var(--adm-mint); color: var(--adm-teal); }
+.adm-menu .adm-tool:hover { border-color: var(--adm-focus); box-shadow: 0 4px 14px rgb(40 31 90 / 9%); }
+.adm-tool:focus-visible { outline: 3px solid var(--adm-focus); outline-offset: 3px; }
+@media (max-width: 960px) {
+  .adm-menu { --adm-pad: 16px; --adm-gap: 12px; }
 }
-
-.card-icon {
-  font-size: 32px;
-}
-
-.card-description {
-  font-size: 14px;
-  color: #e0e0e0;
-  line-height: 1.4;
-  border-top: 1px solid #ccc;
-  padding-top: 8px;
-  margin-top: 8px;
-  width: 100%;
+@media (max-width: 760px) {
+  .adm-menu { padding-block: 18px 32px; }
+  .adm-grid { grid-template-columns: 1fr; }
+  .adm-worship .adm-tool { padding-block: var(--adm-pad); }
+  .adm-menu h2 { margin-top: 18px; }
+  .adm-symbol { width: 38px; height: 38px; font-size: var(--adm-title); }
 }
