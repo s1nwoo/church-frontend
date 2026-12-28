@@ -32,7 +32,7 @@ export default function IntroImageManagePage() {
       <h2 className="iim-title">인트로 사진 관리</h2>
       <p className="iim-lead">
         메인 화면 맨 위 사진을 바꿉니다. 넓은 화면과 휴대폰 사진은 따로 바꾸니 <strong>두 자리 모두</strong> 바꿔 주세요.
-        새 사진을 고르면 저장하기 전에 아래 미리보기로 먼저 확인할 수 있습니다.
+        ‘미리보기’를 누르면 저장하기 전에 홈페이지에서 사진이 어떻게 보일지 확인할 수 있습니다.
       </p>
 
       {loadError && (

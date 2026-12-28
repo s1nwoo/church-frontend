@@ -13,7 +13,10 @@ function IntroHero() {
   if (!ready) {
     return <div className="hero-placeholder" aria-hidden="true" />;
   }
+  return <IntroPicture desktopUrl={desktopUrl} mobileUrl={mobileUrl} />;
+}
 
+function IntroPicture({ desktopUrl, mobileUrl }) {
   return (
     /* picture 태그: 768px 이하면 모바일용 세로 이미지, 그 외엔 데스크톱용 가로 이미지 */
     <picture>
@@ -23,12 +26,14 @@ function IntroHero() {
   );
 }
 
-const MainIntroSection = () => (
+const MainIntroSection = ({ previewSrc }) => (
   <section className="intro-section">
     <div className="intro-inner">
       {/* 히어로(위 50%) */}
       <div className="hero">
-        <IntroHero />
+        {previewSrc
+          ? <IntroPicture desktopUrl={previewSrc} mobileUrl={previewSrc} />
+          : <IntroHero />}
       </div>
 
       {/* 카드 슬라이더(아래 50%) */}

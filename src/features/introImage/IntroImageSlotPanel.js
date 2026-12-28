@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import IntroImagePreview from './IntroImagePreview';
+import IntroScreenDialog from './IntroScreenDialog';
 import IntroImageHistory from './IntroImageHistory';
 import { errorMessage, INTRO_IMAGE_TYPES, restoreIntroImage, uploadIntroImage, validateIntroImageFile } from './api';
 
@@ -13,6 +14,7 @@ export default function IntroImageSlotPanel({ config, items, defaultSrc, onUpdat
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
+  const [showScreen, setShowScreen] = useState(false);
   const inputRef = useRef(null);
 
   useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
@@ -71,6 +73,8 @@ export default function IntroImageSlotPanel({ config, items, defaultSrc, onUpdat
         <input id={inputId} ref={inputRef} type="file" accept={INTRO_IMAGE_TYPES.join(',')} className="iim-file-input"
           onChange={handleChoose} disabled={busy} />
         <label htmlFor={inputId} className="iim-button iim-button-outline">새 사진 고르기</label>
+        <button type="button" className="iim-button iim-screen-open" disabled={busy}
+          onClick={() => setShowScreen(true)}>미리보기</button>
         {file && (
           <>
             <button type="button" className="iim-button" disabled={busy}
@@ -81,6 +85,8 @@ export default function IntroImageSlotPanel({ config, items, defaultSrc, onUpdat
           </>
         )}
       </div>
+      {showScreen && <IntroScreenDialog slot={config.slot} src={previewSrc}
+        pending={Boolean(file)} onDismiss={() => setShowScreen(false)} />}
       {file && <p className="iim-file-name">고른 파일: {file.name}</p>}
       {error && <p className="iim-error" role="alert">{error}</p>}
       {notice && <p className="iim-notice" role="status">{notice}</p>}

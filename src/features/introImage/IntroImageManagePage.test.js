@@ -90,3 +90,33 @@ test('목록을 못 불러오면 다시 불러오기를 할 수 있다', async (
   fireEvent.click(screen.getByRole('button', { name: '다시 불러오기' }));
   await waitFor(() => expect(screen.getByText('지금 쓰는 사진')).toBeInTheDocument());
 });
+
+test('선택한 사진을 메인 화면에서 확인하고 닫아도 선택은 유지되며 업로드하지 않는다', async () => {
+  const previous = [global.ResizeObserver, global.fetch, HTMLDialogElement.prototype.showModal, HTMLDialogElement.prototype.close];
+  global.ResizeObserver = class { observe() {} disconnect() {} };
+  global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => [] });
+  HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  HTMLDialogElement.prototype.close = function () { this.open = false; };
+  try {
+    renderPage();
+    await screen.findByText('지금 쓰는 사진');
+    axios.get.mockResolvedValue({data: {content: []}});
+    const panel = within(desktopPanel());
+    fireEvent.change(panel.getByLabelText('새 사진 고르기'), {
+      target: {files: [new File(['png'], 'new.png', {type:'image/png'})]}
+    });
+    fireEvent.click(panel.getByRole('button', { name: '미리보기' }));
+    const frame = await screen.findByTitle('홈페이지 인트로 화면');
+    expect(frame.contentDocument.querySelector('.hero img')).toHaveAttribute('src', 'blob:preview');
+    expect(frame.contentDocument.querySelector('header')).toBeTruthy();
+    expect(frame).toHaveAttribute('width', '1366');
+    fireEvent.change(screen.getByLabelText('화면 크기'), {target: {value: '1'}});
+    expect(screen.getByTitle('홈페이지 인트로 화면')).toHaveAttribute('width', '1920');
+    fireEvent.click(screen.getByRole('button', {name: /닫기/}));
+    expect(screen.queryByTitle('홈페이지 인트로 화면')).toBeNull();
+    expect(panel.getByText(/new.png/)).toBeInTheDocument();
+    expect(axios.post).not.toHaveBeenCalled();
+  } finally {
+    [global.ResizeObserver, global.fetch, HTMLDialogElement.prototype.showModal, HTMLDialogElement.prototype.close] = previous;
+  }
+});

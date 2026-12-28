@@ -77,7 +77,7 @@ const CardSlider = () => {
     w.style.transition = transOn ? `transform ${DURATION}ms ease` : 'none';
 
     let x;
-    if (window.innerWidth <= 768) {
+    if (w.ownerDocument.defaultView.innerWidth <= 768) {
       const container  = w.parentElement;
       const slideWidth = container.offsetWidth;
       const mobileGap  = 16;
