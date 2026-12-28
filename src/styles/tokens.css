@@ -1,0 +1,20 @@
+.adm-menu {
+  --adm-ink: #202638;
+  --adm-muted: #555e70;
+  --adm-line: #e0e3eb;
+  --adm-paper: #fff;
+  --adm-purple: #6742aa;
+  --adm-lilac: #f2edff;
+  --adm-teal: #156963;
+  --adm-mint: #e4f5ef;
+  --adm-indigo: #454597;
+  --adm-navy: #292956;
+  --adm-light: #e5e5ff;
+  --adm-focus: #8351dd;
+  --adm-gap: 16px;
+  --adm-pad: 22px;
+  --adm-radius: 16px;
+  --adm-body: 16px;
+  --adm-title: 19px;
+  --adm-heading: 28px;
+}
